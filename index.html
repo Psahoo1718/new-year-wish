@@ -1396,14 +1396,14 @@
         <div class="bookplate-card">
           <div class="bp-title" id="bp-title">Happy New Year, Sia!</div>
           <p class="bp-msg">
-            May 2027 bring you unexpected adventures, silly laughs, good food, peaceful nights, and countless little reasons to smile — plus plenty of emergency biscuits. And remember… even the smallest things can make a year magical.
+            May 2027 bring you unexpected adventures, silly laughs, good food, peaceful nights, very important that is radiant health, and countless little reasons to smile — plus plenty of emergency biscuits. And remember — even the smallest things can make a year magical! All the very best for your further MBBS career, and definitely you're going to make an incredible doctor!
           </p>
           <div class="bp-chips" id="bp-chips"></div>
           <div class="bp-footer" id="bp-footer">A memory worth keeping · 01.01.2027</div>
         </div>
 
         <div class="finale-actions">
-          <button class="cta-btn gold" id="save-polaroid-btn" type="button">Save My Little World</button>
+          <button class="cta-btn gold" id="save-polaroid-btn" type="button">Save this little corner sia</button>
           <button class="cta-btn secondary" id="visit-again-btn" type="button">Visit Again</button>
         </div>
       </div>
@@ -1567,9 +1567,9 @@
       { id: "cafe", name: "Café Treat", fullTitle: "Café Treat",
         quote: "One drink? Surely that means three desserts too.",
         svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><ellipse cx="23" cy="38" rx="15" ry="4" fill="#ecd9c5"/><path d="M12,18 L34,18 L31,34 C30,37 16,37 15,34 Z" fill="#fff8ee" stroke="#c9a88a" stroke-width="1.5"/><path d="M33,21 C40,21 40,30 32,30" fill="none" stroke="#fff8ee" stroke-width="3.6"/><ellipse cx="23" cy="18" rx="11" ry="3.5" fill="#9c6a48"/><path d="M23,20 C20,17 18,19 23,22 C28,19 26,17 23,20 Z" fill="#fff8ee"/><path d="M18,12 Q20,8 18,5 M26,12 Q28,8 26,5" fill="none" stroke="#d9c0a8" stroke-width="2" stroke-linecap="round"/></svg>` },
-      { id: "letter", name: "Love Note", fullTitle: "A Handwritten Note",
-        quote: "I shall read it. I am very good at reading. Mostly.",
-        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect x="6" y="12" width="36" height="26" rx="4" fill="#fff7ea" stroke="#d6bc9d" stroke-width="1.8"/><path d="M7,14 L24,27 L41,14" fill="none" stroke="#e0c7a8" stroke-width="2" stroke-linejoin="round"/><path d="M24,24 C21,20 16,23 24,30 C32,23 27,20 24,24 Z" fill="#e87a90"/></svg>` },
+      { id: "adventure", name: "Adventure Trips", fullTitle: "Adventure Trips",
+        quote: "Mountain views and snacks! Pengu is ready for the trip!",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="36" cy="12" r="5" fill="#ffe07d"/><path d="M18,38 L31,15 L44,38 Z" fill="#8ea4c4" stroke="#6d82a3" stroke-width="1.2" stroke-linejoin="round"/><path d="M31,15 L25.8,24.2 Q28.6,22.2 31,24.4 Q33.4,22.2 36.2,24.2 Z" fill="#fffaf2"/><path d="M4,39 L19,12 L34,39 Z" fill="#6f87ab" stroke="#53688a" stroke-width="1.2" stroke-linejoin="round"/><path d="M19,12 L12.5,23.6 Q15.8,21 19,23.8 Q22.2,21 25.5,23.6 Z" fill="#ffffff"/><path d="M3,39 Q24,35 45,39 Q45,42 41,42 L7,42 Q3,42 3,39 Z" fill="#8ec28d"/><polygon points="11,39 14,31 17,39" fill="#4f855c"/><polygon points="33,39 36,30 39,39" fill="#4f855c"/></svg>` },
       { id: "playlist", name: "Playlist", fullTitle: "A Playlist Made for Her",
         quote: "I expect at least one song about naps.",
         svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="16" fill="#2d3242"/><circle cx="24" cy="24" r="11" fill="none" stroke="#454c61" stroke-width="1.2"/><circle cx="24" cy="24" r="6.5" fill="#f2a7b8"/><circle cx="24" cy="24" r="2.2" fill="#fff9f2"/><path d="M32,12 L32,24 M32,12 L40,10 L40,22" fill="none" stroke="#ffcf54" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="24" r="2.8" fill="#ffcf54"/><circle cx="38" cy="22" r="2.8" fill="#ffcf54"/></svg>` },
@@ -1963,33 +1963,55 @@
       toggle() {
         this.muted = !this.muted;
         if (this.muted) {
+          this._activeUtter = null;
           try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
         }
         document.getElementById("snd-on").style.display = this.muted ? "none" : "block";
         document.getElementById("snd-off").style.display = this.muted ? "block" : "none";
       },
-      saySia() {
-        if (this.muted) return;
+      _activeUtter: null,
+      speak(text, opts = {}) {
+        if (this.muted) {
+          if (opts.onEnd) opts.onEnd(false);
+          return false;
+        }
         try {
           if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(CONFIG.name);
+            const utter = new SpeechSynthesisUtterance(text);
             utter.lang = "en-US";
-            utter.rate = 0.94;
-            utter.pitch = 1.48;
-            utter.volume = 1;
+            utter.rate = opts.rate ?? 0.94;
+            utter.pitch = opts.pitch ?? 1.48;
+            utter.volume = opts.volume ?? 1;
             const voices = window.speechSynthesis.getVoices() || [];
             const preferred = voices.find((v) =>
               /en/i.test(v.lang) && /(samantha|zira|karen|moira|tessa|victoria|aria|jenny|female|google uk english female|google us english)/i.test(v.name)
             ) || voices.find((v) => /en/i.test(v.lang));
             if (preferred) utter.voice = preferred;
+            let finished = false;
+            const done = () => {
+              if (finished) return;
+              finished = true;
+              if (this._activeUtter === utter) this._activeUtter = null;
+              if (opts.onEnd) opts.onEnd(true);
+            };
+            utter.onend = done;
+            utter.onerror = done;
+            this._activeUtter = utter;
             window.speechSynthesis.speak(utter);
-            return;
+            return true;
           }
         } catch (_) {}
-        // Gentle two-note fallback chime if Speech Synthesis is unavailable
-        this.clack(640);
-        setTimeout(() => this.clack(520), 130);
+        if (opts.onEnd) opts.onEnd(false);
+        return false;
+      },
+      saySia() {
+        const spoke = this.speak(CONFIG.name, { rate: 0.94, pitch: 1.48 });
+        if (!spoke && !this.muted) {
+          // Gentle two-note fallback chime if Speech Synthesis is unavailable
+          this.clack(640);
+          setTimeout(() => this.clack(520), 130);
+        }
       },
       tick(loud = false) {
         if (this.muted || !this.ctx) return;
@@ -3327,12 +3349,31 @@
         setPose("pop"); creatureWrap.classList.add("show"); hopCreature();
         say(`hiiiiii ${CONFIG.name.toLowerCase()}, it's me your pengu.`);
         dockEl.innerHTML = `<button class="cta-btn" id="start-decorate-btn" type="button">Let's make it cozy!</button>`;
-        const welcomeTid = setTimeout(() => {
-          if (state.act === 1) {
-            say(`A tiny cozy space made just for you, ${CONFIG.name}.... The countdown to ${CONFIG.year} is on, and I saved the best part for you to finish it 🙂. So, please finish the decoration .......`);
-          }
-        }, 2300);
-        state.walkTimers.push(welcomeTid);
+
+        // Speak the greeting inside the tap gesture so mobile browsers allow audio,
+        // then wait until speech finishes plus a short pause before showing the next message.
+        const openedAt = performance.now();
+        let welcomeScheduled = false;
+        const scheduleWelcome = (extraDelay = 1300) => {
+          if (welcomeScheduled || state.act !== 1) return;
+          welcomeScheduled = true;
+          const minWait = Math.max(extraDelay, 4200 - (performance.now() - openedAt));
+          const welcomeTid = setTimeout(() => {
+            if (state.act === 1) {
+              say(`A tiny cozy space made just for you, ${CONFIG.name}.... The countdown to ${CONFIG.year} is on, and I saved the best part for you to finish it 🙂. So, please finish the decoration .......`);
+            }
+          }, minWait);
+          state.walkTimers.push(welcomeTid);
+        };
+        const spokeGreeting = Sound.speak(`Hi ${CONFIG.name}, it's me, your Pengu!`, {
+          rate: 0.92,
+          pitch: 1.38,
+          onEnd: (ok) => scheduleWelcome(ok ? 1300 : 4200)
+        });
+        // Safety fallback in case a browser never fires speechSynthesis onend
+        const fallbackTid = setTimeout(() => scheduleWelcome(0), spokeGreeting ? 6500 : 4200);
+        state.walkTimers.push(fallbackTid);
+
         document.getElementById("start-decorate-btn").addEventListener("click", () => { Sound.init(); Sound.clack(580); enterAct2(); });
       }
     }
