@@ -1,0 +1,3636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta property="og:title" content="A Little Place Called 2027 · For Sia" />
+  <meta property="og:description" content="A tiny package for the year ahead. Tap three times to open." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#1e2749" />
+  <title>A Little Place Called 2027 · For Sia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cocoa: #684632;
+      --cocoa-dark: #472e20;
+      --cocoa-soft: #966f55;
+      --cream: #fff9f0;
+      --cream-warm: #f8ebda;
+      --butter: #ffe7a3;
+      --amber: #f4be6b;
+      --timber-light: #c98c57;
+      --timber-mid: #a6693b;
+      --timber-dark: #744424;
+      --rose: #e69aa8;
+      --rose-deep: #c97385;
+      --sage: #b9d3c4;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --soft: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      color: var(--cocoa);
+      background:
+        radial-gradient(ellipse at 50% 10%, rgba(255, 224, 168, 0.16), transparent 44%),
+        radial-gradient(circle at 12% 84%, rgba(164, 188, 232, 0.14), transparent 36%),
+        linear-gradient(155deg, #1b2442 0%, #10172e 55%, #090e20 100%);
+    }
+
+    .outer-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .outer-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 10% 18%, rgba(255,244,214,0.85), transparent),
+        radial-gradient(1.6px 1.6px at 24% 72%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2.2px 2.2px at 84% 16%, rgba(255,232,175,0.88), transparent),
+        radial-gradient(1.8px 1.8px at 90% 60%, rgba(255,255,255,0.58), transparent),
+        radial-gradient(2px 2px at 66% 88%, rgba(255,214,226,0.68), transparent),
+        radial-gradient(1.4px 1.4px at 6% 52%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.8px 1.8px at 76% 36%, rgba(255,244,214,0.62), transparent);
+      animation: twinkleBg 5s ease-in-out infinite alternate;
+    }
+    @keyframes twinkleBg {
+      from { opacity: 0.62; }
+      to { opacity: 1; }
+    }
+
+    /* Main Storybook Stage */
+    #app-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      max-height: 920px;
+      display: flex;
+      flex-direction: column;
+      background: #f9ead7;
+      overflow: hidden;
+      box-shadow: 0 32px 100px rgba(4, 8, 24, 0.64), 0 0 0 1px rgba(255, 255, 255, 0.16);
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 520px) and (min-height: 680px) {
+      #app-stage {
+        height: min(94dvh, 860px);
+        border-radius: 30px;
+        border: 5px solid rgba(255, 248, 236, 0.8);
+      }
+    }
+
+    #paper-grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.045;
+      mix-blend-mode: multiply;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 70;
+      pointer-events: none;
+    }
+
+    .act-pill {
+      pointer-events: auto;
+      background: rgba(255, 249, 240, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(138, 92, 58, 0.18);
+      color: var(--cocoa-dark);
+      font-family: 'Caveat', cursive;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 3px 13px;
+      border-radius: 999px;
+      box-shadow: 0 5px 14px rgba(72, 42, 22, 0.14);
+    }
+
+    #sound-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(138, 92, 58, 0.22);
+      background: rgba(255, 249, 240, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--cocoa-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(72, 42, 22, 0.14);
+      transition: transform 0.2s var(--spring);
+    }
+    #sound-btn:active { transform: scale(0.9); }
+
+    /* ============================================================
+       FULL-SCREEN INSIDE-THE-ROOM CORNER INTERIOR VIEWPORT
+       Edge-to-edge architectural corner (NO floating box/dollhouse)
+       ============================================================ */
+    #room-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #141e3c;
+      transform-origin: 20% 35%;
+      transition: transform 0.88s cubic-bezier(0.28, 0.08, 0.24, 1);
+      will-change: transform;
+    }
+
+    /* Live winter sky canvas sits directly behind the true transparent window cutout */
+    #sky-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Full-bleed unified corner interior SVG shell + built-in furniture */
+    #interior-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Invisible clickable overlay precisely aligned over the left-wall arched window */
+    #window-click-zone {
+      position: absolute;
+      left: 7%;
+      top: 19%;
+      width: 27%;
+      height: 33%;
+      border-radius: 50% 50% 10px 10px;
+      z-index: 18;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    /* Ambient rosy little winter bird sitting on the left window sill */
+    #winter-bird {
+      position: absolute;
+      left: 16%;
+      top: 44.5%;
+      width: 44px;
+      height: 36px;
+      z-index: 14;
+      opacity: 0;
+      transform: translate(-32px, -22px) scale(0.7);
+      pointer-events: none;
+      transition: transform 0.7s var(--spring), opacity 0.45s ease;
+    }
+    #winter-bird.visit {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    #winter-bird.chirp {
+      animation: birdHop 0.32s var(--spring) 2;
+    }
+    @keyframes birdHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-6deg); }
+    }
+
+    /* Window Knock Visual Ripple & Label (Act 4) */
+    #window-knock-fx {
+      position: absolute;
+      left: 11%;
+      top: 25%;
+      width: 19%;
+      height: 20%;
+      pointer-events: none;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .knock-ripple {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 240, 190, 0.92);
+      box-shadow: 0 0 12px rgba(255, 218, 128, 0.7);
+      opacity: 0;
+      animation: knockRing 0.65s ease-out forwards;
+    }
+    @keyframes knockRing {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(3.1); opacity: 0; }
+    }
+    .knock-label {
+      position: absolute;
+      top: -12px;
+      right: -28px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff6d6;
+      text-shadow: 0 2px 8px rgba(16, 22, 48, 0.85);
+      white-space: nowrap;
+      animation: knockPop 0.9s var(--spring) forwards;
+    }
+    @keyframes knockPop {
+      0% { transform: scale(0.5) translateY(8px); opacity: 0; }
+      25% { transform: scale(1.1) translateY(0); opacity: 1; }
+      75% { transform: scale(1) translateY(-4px); opacity: 1; }
+      100% { transform: scale(0.95) translateY(-10px); opacity: 0; }
+    }
+    .window-shiver {
+      animation: winShiver 0.24s ease-in-out 2;
+    }
+    @keyframes winShiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    /* Warm golden lamp wash pool */
+    #lamp-glow-pool {
+      position: absolute;
+      left: -4%;
+      top: 28%;
+      width: 58%;
+      height: 58%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 226, 144, 0.56) 0%, rgba(255, 194, 102, 0.2) 45%, transparent 74%);
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0.14;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #lamp-glow-pool.on { opacity: 1; }
+    #lamp-glow-pool.bright { opacity: 1.3; transform: scale(1.22); }
+
+    /* Drifting ambient warm bokeh orbs */
+    #bokeh-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 19;
+      overflow: hidden;
+    }
+    .bokeh-orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 242, 198, 0.9) 0%, rgba(255, 212, 128, 0.42) 48%, rgba(255, 196, 102, 0) 74%);
+      animation: bokehDrift var(--bdur, 7s) ease-in-out infinite alternate;
+      opacity: var(--bop, 0.5);
+    }
+    @keyframes bokehDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(var(--bdx, 12px), var(--bdy, -22px)) scale(1.18); }
+    }
+
+    /* Ambient dimming overlay */
+    #room-dimmer {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 22, 14, 0.16);
+      pointer-events: none;
+      z-index: 20;
+      transition: background 0.9s var(--soft), opacity 0.9s var(--soft);
+    }
+    #room-dimmer.cozy { background: rgba(255, 224, 168, 0.02); }
+    #room-dimmer.midnight { background: rgba(14, 20, 50, 0.38); }
+    #room-dimmer.golden { background: rgba(255, 210, 124, 0.1); }
+
+    /* Customizable Furniture Slot Containers (aligned to corner perspective) */
+    .room-slot {
+      position: absolute;
+      pointer-events: none;
+      transition: transform 0.35s var(--spring);
+      filter: drop-shadow(0 6px 8px rgba(72, 42, 20, 0.22));
+    }
+    .room-slot.pop-in {
+      animation: itemDropIn 0.52s var(--spring) 1;
+    }
+    @keyframes itemDropIn {
+      0% { transform: scale(0.45) translateY(-18px); opacity: 0.2; }
+      60% { transform: scale(1.1) translateY(3px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    #slot-lighting {
+      left: 11%;
+      top: 47%;
+      width: 72px;
+      height: 76px;
+      z-index: 12;
+    }
+    #slot-flooring {
+      left: 50%;
+      bottom: 4.5%;
+      transform: translateX(-50%);
+      width: 64%;
+      max-width: 276px;
+      height: 82px;
+      z-index: 6;
+    }
+    #slot-flooring.pop-in {
+      animation: rugUnroll 0.5s var(--spring) 1;
+    }
+    @keyframes rugUnroll {
+      0% { transform: translateX(-50%) scaleX(0.3); opacity: 0.2; }
+      70% { transform: translateX(-50%) scaleX(1.06); opacity: 1; }
+      100% { transform: translateX(-50%) scaleX(1); opacity: 1; }
+    }
+    #slot-window-decor {
+      left: 5.5%;
+      top: 18%;
+      width: 32%;
+      height: 22%;
+      transform: skewY(-7deg);
+      z-index: 13;
+    }
+    #slot-window-decor.curtains-fit {
+      left: 5%;
+      top: 17%;
+      width: 31%;
+      height: 35%;
+    }
+    #slot-plant {
+      right: 12%;
+      bottom: 13%;
+      width: 78px;
+      height: 92px;
+      z-index: 11;
+    }
+    #slot-comfort {
+      left: 10%;
+      bottom: 9%;
+      width: 78px;
+      height: 68px;
+      z-index: 12;
+    }
+
+    /* Secret Emergency Biscuit peeking under lower-right edge of rug */
+    #secret-biscuit {
+      position: absolute;
+      right: 17%;
+      bottom: 5.5%;
+      width: 44px;
+      height: 36px;
+      z-index: 26;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-6px, 4px) rotate(-14deg);
+      transition: transform 0.55s var(--spring), opacity 0.4s ease;
+    }
+    #secret-biscuit.peek {
+      opacity: 1;
+      pointer-events: auto;
+      animation: biscuitWiggle 4.5s ease-in-out infinite;
+    }
+    #secret-biscuit.found {
+      opacity: 1;
+      pointer-events: none;
+      transform: translate(12px, -42px) scale(1.25) rotate(8deg);
+      animation: none;
+    }
+    @keyframes biscuitWiggle {
+      0%, 80%, 100% { transform: translate(-6px, 4px) rotate(-14deg); }
+      86% { transform: translate(-2px, 1px) rotate(-6deg); }
+      92% { transform: translate(-7px, 4px) rotate(-18deg); }
+    }
+
+    /* Act 1 Mysterious Gift Package */
+    #gift-box-wrap {
+      position: absolute;
+      left: 49%;
+      bottom: 8.5%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 136px;
+      z-index: 28;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 14px rgba(72, 38, 18, 0.28));
+      transition: transform 0.35s var(--spring), opacity 0.45s ease;
+    }
+    #gift-box-wrap.shake-once { animation: boxShake 0.48s ease-in-out 1; }
+    @keyframes boxShake {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      20% { transform: translateX(-54%) rotate(-6deg); }
+      45% { transform: translateX(-46%) rotate(6deg); }
+      70% { transform: translateX(-52%) rotate(-4deg); }
+      88% { transform: translateX(-48%) rotate(3deg); }
+    }
+    #gift-box-wrap.gone {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.55) translateY(34px);
+      pointer-events: none;
+    }
+    .box-hint-label {
+      position: absolute;
+      top: -44px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-family: 'Caveat', cursive;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      background: rgba(255, 250, 240, 0.94);
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(72, 42, 22, 0.16);
+      animation: floatSoft 2.6s ease-in-out infinite;
+    }
+    .box-tap-pill {
+      position: absolute;
+      bottom: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff9f2;
+      background: linear-gradient(180deg, #e599a8, #c97385);
+      padding: 4px 13px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(201, 115, 133, 0.38);
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-5px); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* Woven Keepsake Basket (Act 3) */
+    #wish-basket-wrap {
+      position: absolute;
+      right: 12%;
+      bottom: 7%;
+      width: 92px;
+      height: 78px;
+      z-index: 24;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.5) translateY(20px);
+      transition: all 0.55s var(--spring);
+      filter: drop-shadow(0 8px 10px rgba(72, 40, 20, 0.24));
+    }
+    #wish-basket-wrap.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+    .basket-slots {
+      position: absolute;
+      top: -18px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 4px;
+    }
+    .b-slot {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 249, 242, 0.92);
+      border: 1.5px dashed rgba(138, 92, 58, 0.42);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(72, 42, 22, 0.14);
+      transition: transform 0.25s var(--spring);
+    }
+    .b-slot.filled {
+      border-style: solid;
+      border-color: #d9a441;
+      background: #fff8de;
+      transform: scale(1.08);
+    }
+
+    /* Floating Midnight Wish Orbs */
+    #floating-wishes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 23;
+    }
+    .floating-orb {
+      position: absolute;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,249,218,0.95) 0%, rgba(255,222,140,0.45) 60%, transparent 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(255, 224, 130, 0.65);
+      animation: orbFloat var(--dur, 4s) ease-in-out infinite alternate;
+    }
+    @keyframes orbFloat {
+      from { transform: translate(-50%, -50%) translateY(0px) rotate(-6deg); }
+      to { transform: translate(-50%, -50%) translateY(-16px) rotate(6deg); }
+    }
+
+    /* Watercolor Baby Penguin-Puffball Creature (360×360 High-DPI Canvas) */
+    #creature-wrap {
+      position: absolute;
+      left: 48%;
+      bottom: 8%;
+      width: 158px;
+      height: 158px;
+      margin-left: -79px;
+      z-index: 25;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(32px) scale(0.42);
+      transition: left 0.65s var(--soft), bottom 0.65s var(--soft), transform 0.6s var(--spring), opacity 0.35s ease;
+    }
+    #creature-wrap.show { opacity: 1; transform: translateY(0) scale(1); }
+    #creature-wrap.on-rug { left: 48%; bottom: 8%; }
+    #creature-wrap.beside-basket { left: 37%; bottom: 7.5%; }
+    #creature-wrap.on-sill { left: 26%; bottom: 38%; transform: scale(0.62); }
+    #creature-wrap.center-cam { left: 50%; bottom: 9%; transform: scale(1.04); }
+    #creature-wrap.boop-hop { animation: creatureHop 0.45s var(--spring) 1; }
+    @keyframes creatureHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(4px) scale(1.12, 0.88); }
+      60% { transform: translateY(-20px) scale(0.94, 1.08); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    #creature-wrap.spin-joy { animation: creatureSpin 0.8s var(--spring) 1; }
+    @keyframes creatureSpin {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: translateY(-22px) scale(1.06) rotate(180deg); }
+      70% { transform: translateY(-8px) scale(1.03) rotate(360deg); }
+      100% { transform: translateY(0) scale(1) rotate(360deg); }
+    }
+
+    #creature-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Dialogue Bubble floating cleanly over the ceiling */
+    #dialogue-bubble {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.92);
+      width: calc(100% - 36px);
+      max-width: 390px;
+      background: linear-gradient(145deg, rgba(255, 254, 249, 0.96), rgba(255, 245, 232, 0.95));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(154, 108, 72, 0.24);
+      border-radius: 22px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.36;
+      color: var(--cocoa-dark);
+      box-shadow: 0 10px 24px rgba(72, 42, 22, 0.16);
+      z-index: 42;
+      opacity: 0;
+      pointer-events: none;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      transition: opacity 0.3s ease, transform 0.38s var(--spring);
+    }
+    #dialogue-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Countdown Overlay during Zoom */
+    #countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 75;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    #countdown-overlay.show { opacity: 1; }
+    .countdown-num {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 5.8rem;
+      color: #fff6d2;
+      text-shadow: 0 0 34px rgba(255, 200, 104, 0.95), 0 6px 24px rgba(20, 28, 60, 0.65);
+      animation: countPop 0.72s var(--spring) 1;
+    }
+    @keyframes countPop {
+      0% { transform: scale(0.35); opacity: 0; }
+      50% { transform: scale(1.16); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Indoor FX canvas */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    /* Full-Stage Realistic Golden Sparkler Fireworks Finale */
+    #finale-sky-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 74;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+      background: #07102a;
+    }
+    #finale-sky-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #finale-sky-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Clean single-line Happy New Year 2027 Sia */
+    #ny-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%) scale(0.86);
+      width: 92%;
+      text-align: center;
+      z-index: 76;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.75s var(--spring);
+    }
+    #ny-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .ny-banner-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 6.2vw, 2.05rem);
+      color: #fff6d9;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 0 18px rgba(255, 184, 76, 0.92),
+        0 0 38px rgba(255, 118, 28, 0.58),
+        0 2px 10px rgba(7, 16, 42, 0.8);
+    }
+
+    #finale-pic-cta-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(82%, 270px);
+      z-index: 77;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease 0.8s;
+    }
+    #finale-pic-cta-wrap.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Camera flash */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fffdf8;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.14s ease;
+    }
+    #flash-overlay.flash { opacity: 1; }
+
+    /* Bottom Interactive Dock */
+    #bottom-dock {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #fffdf8 0%, #f6e7d4 100%);
+      border-top: 2px solid rgba(154, 102, 62, 0.16);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      box-shadow: 0 -8px 24px rgba(84, 48, 24, 0.12);
+      min-height: 158px;
+      max-height: 41dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity 0.45s ease;
+    }
+    #bottom-dock.hidden { opacity: 0; pointer-events: none; }
+
+    .cta-btn {
+      width: 100%;
+      border: none;
+      border-radius: 17px;
+      padding: 13px 18px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff9f2;
+      background: linear-gradient(180deg, #eaaab6 0%, #d47b8e 100%);
+      border-bottom: 3.5px solid #ad596c;
+      box-shadow: 0 7px 16px rgba(190, 112, 132, 0.3);
+      cursor: pointer;
+      transition: transform 0.2s var(--spring);
+    }
+    .cta-btn:active { transform: translateY(2px) scale(0.98); }
+    .cta-btn.gold {
+      background: linear-gradient(180deg, #f6d37f 0%, #dfa840 100%);
+      border-bottom-color: #ab7821;
+      color: #563a1d;
+      box-shadow: 0 8px 20px rgba(216, 155, 50, 0.38);
+    }
+    .cta-btn.secondary {
+      background: linear-gradient(180deg, #fffefa, #f6ecdf);
+      color: var(--cocoa-dark);
+      border: 1.5px solid rgba(118, 85, 62, 0.22);
+      border-bottom: 3.5px solid rgba(118, 85, 62, 0.24);
+      box-shadow: 0 4px 10px rgba(92, 67, 56, 0.08);
+    }
+
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .cat-tab {
+      position: relative;
+      border: 1.5px solid rgba(138, 92, 58, 0.14);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+      padding: 6px 2px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cocoa-soft);
+      cursor: pointer;
+      transition: all 0.22s var(--spring);
+    }
+    .cat-tab.active {
+      background: #fff;
+      color: var(--cocoa-dark);
+      border-color: var(--rose-deep);
+      box-shadow: 0 3px 10px rgba(201, 115, 133, 0.2);
+      transform: translateY(-2px);
+    }
+    .cat-tab.done::after {
+      content: "✓";
+      position: absolute;
+      top: -5px; right: -3px;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: #7ab38a;
+      color: #fff;
+      font-size: 0.62rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .item-grid, .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .item-card, .wish-card {
+      border: 2px solid rgba(138, 92, 58, 0.14);
+      background: linear-gradient(150deg, #fffefa 0%, #fbf2e7 100%);
+      border-radius: 14px;
+      padding: 5px 4px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer;
+      transition: all 0.22s var(--spring);
+      box-shadow: 0 3px 9px rgba(102, 73, 53, 0.06);
+    }
+    .item-card:active, .wish-card:active { transform: scale(0.94); }
+    .item-card.picked {
+      border-color: var(--rose-deep);
+      background: linear-gradient(145deg, #fff7f7, #ffedf0);
+      box-shadow: 0 5px 14px rgba(201, 115, 133, 0.22);
+      transform: translateY(-2px);
+    }
+    .wish-card.picked {
+      border-color: #d89b32;
+      background: linear-gradient(145deg, #fffbed, #fff3d2);
+      transform: translateY(-2px);
+    }
+    .item-card-thumb {
+      width: 44px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wish-card-thumb {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .item-card-name, .wish-card-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      text-align: center;
+      line-height: 1.12;
+    }
+    .wish-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.82rem; font-weight: 700; color: var(--cocoa-dark);
+    }
+    .item-card-name, .wish-card-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .wish-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.84rem; font-weight: 700; color: var(--cocoa-dark);
+    }
+
+    /* Act 5: Polaroid & Bookplate Keepsake */
+    #finale-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 82;
+      background:
+        radial-gradient(ellipse at 50% 8%, rgba(255, 231, 185, 0.3), transparent 48%),
+        linear-gradient(180deg, #1b2448 0%, #2b325c 54%, #182040 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    #finale-screen.show {
+      display: flex;
+      animation: fadeUp 0.55s var(--soft) 1;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .polaroid-preview-shell {
+      position: relative;
+      width: min(86%, 316px);
+      background: linear-gradient(145deg, #fffefa, #f7f0e7);
+      padding: 11px 11px 16px;
+      border-radius: 8px;
+      box-shadow: 0 24px 55px rgba(5, 9, 27, 0.45);
+      transform: rotate(-1.5deg);
+      transition: transform 0.35s var(--spring);
+    }
+    .polaroid-preview-shell:hover { transform: rotate(0deg) scale(1.01); }
+    #polaroid-canvas { width: 100%; height: auto; display: block; border-radius: 2px; background: #fffdf8; }
+
+    .bookplate-card {
+      width: 100%; max-width: 390px;
+      background: linear-gradient(145deg, #fffdf8, #f8eddf);
+      border: 3px solid #ead7bd;
+      outline: 1.5px solid rgba(92, 67, 56, 0.24);
+      outline-offset: -8px;
+      border-radius: 20px;
+      padding: 20px 20px 16px;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(5, 9, 27, 0.28);
+    }
+    .bp-title { font-family: 'Fraunces', Georgia, serif; font-size: 1.55rem; font-weight: 700; color: #543a2b; margin-bottom: 8px; }
+    .bp-msg { font-size: 0.91rem; line-height: 1.5; color: var(--cocoa-dark); font-weight: 500; margin-bottom: 12px; }
+    .bp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+    .bp-chip { font-size: 0.74rem; font-weight: 700; color: var(--cocoa-dark); background: #f5e9d8; border: 1.5px solid #e5d1b7; border-radius: 999px; padding: 4px 10px; }
+    .bp-chip.gold { background: #fff2c9; border-color: #dfae46; color: #7d5612; }
+    .bp-footer { font-family: 'Caveat', cursive; font-size: 1.15rem; font-weight: 600; color: var(--cocoa-soft); }
+    .finale-actions { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 10px; }
+
+    #save-modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(14, 18, 38, 0.86);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #save-modal.show { display: flex; }
+    .save-modal-card {
+      width: 100%; max-width: 340px;
+      background: var(--cream);
+      border-radius: 22px; padding: 16px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .save-modal-card img { width: 100%; border-radius: 6px; margin: 10px 0 12px; }
+    .save-modal-note { font-size: 0.82rem; color: var(--cocoa-soft); font-weight: 600; margin-bottom: 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="outer-backdrop">
+    <div class="outer-stars"></div>
+
+    <div id="app-stage">
+      <canvas id="paper-grain"></canvas>
+
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="act-pill" id="act-pill">For Sia</div>
+        <button id="sound-btn" type="button" aria-label="Toggle sound">
+          <svg id="snd-on" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="snd-off" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- FULL-SCREEN CORNER INTERIOR VIEWPORT -->
+      <div id="room-wrap">
+        <!-- Live Winter Sky rendered directly behind the true transparent wall cutout -->
+        <canvas id="sky-canvas"></canvas>
+
+        <!-- Unified Full-Bleed Architectural Corner Interior SVG -->
+        <svg id="interior-svg" viewBox="0 0 480 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="ceilGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fdf4e6"/>
+              <stop offset="100%" stop-color="#ecd4b7"/>
+            </linearGradient>
+            <linearGradient id="leftWallGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#faedd9"/>
+              <stop offset="100%" stop-color="#ebd2b3"/>
+            </linearGradient>
+            <linearGradient id="rightWallGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e7c6a1"/>
+              <stop offset="100%" stop-color="#f3dac0"/>
+            </linearGradient>
+            <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cc915b"/>
+              <stop offset="52%" stop-color="#b57843"/>
+              <stop offset="100%" stop-color="#965d32"/>
+            </linearGradient>
+            <linearGradient id="wainscotL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ebd0b0"/>
+              <stop offset="100%" stop-color="#d2aa80"/>
+            </linearGradient>
+            <linearGradient id="wainscotR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dfb88e"/>
+              <stop offset="100%" stop-color="#c39264"/>
+            </linearGradient>
+            <linearGradient id="fridgeMint" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d3e8dc"/>
+              <stop offset="50%" stop-color="#b9d6c6"/>
+              <stop offset="100%" stop-color="#9ec0ae"/>
+            </linearGradient>
+            <linearGradient id="woodDesk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#dc9f67"/>
+              <stop offset="100%" stop-color="#a86d3e"/>
+            </linearGradient>
+            <linearGradient id="blanketGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe2d4"/>
+              <stop offset="55%" stop-color="#f5b8a8"/>
+              <stop offset="100%" stop-color="#e39aa8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- CEILING (generous bleed beyond viewport) -->
+          <polygon points="-160,-140 640,-140 640,56 198,108 -160,42" fill="url(#ceilGrad)"/>
+          <!-- Recessed warm cove LED light strip on ceiling receding toward corner -->
+          <line x1="-20" y1="8" x2="198" y2="74" stroke="#fff2c2" stroke-width="5" opacity="0.85" stroke-linecap="round"/>
+          <line x1="-20" y1="8" x2="198" y2="74" stroke="rgba(255,222,126,0.35)" stroke-width="18" stroke-linecap="round"/>
+          <line x1="510" y1="22" x2="198" y2="74" stroke="#fff2c2" stroke-width="5" opacity="0.85" stroke-linecap="round"/>
+          <line x1="510" y1="22" x2="198" y2="74" stroke="rgba(255,222,126,0.35)" stroke-width="18" stroke-linecap="round"/>
+
+          <!-- LEFT ANGLED WALL with TRUE transparent arched window cutout (fill-rule="evenodd") -->
+          <path fill="url(#leftWallGrad)" fill-rule="evenodd" d="
+            M -160,42 L 198,108 L 198,342 L -160,446 Z
+            M 38,256 L 38,166 A 62,62 0 0,1 162,152 L 162,240 Z
+          "/>
+
+          <!-- RIGHT ANGLED WALL -->
+          <polygon points="198,108 640,56 640,456 198,342" fill="url(#rightWallGrad)"/>
+
+          <!-- Subtle ceiling timber molding beams -->
+          <line x1="-160" y1="42" x2="198" y2="108" stroke="#c38e5d" stroke-width="7"/>
+          <line x1="198" y1="108" x2="640" y2="56" stroke="#b37b4b" stroke-width="7"/>
+
+          <!-- Wainscoting lower wall panels & baseboards -->
+          <polygon points="-160,330 198,278 198,342 -160,446" fill="url(#wainscotL)"/>
+          <polygon points="198,278 640,324 640,456 198,342" fill="url(#wainscotR)"/>
+          <line x1="-160" y1="330" x2="198" y2="278" stroke="#f7e7d0" stroke-width="5"/>
+          <line x1="198" y1="278" x2="640" y2="324" stroke="#f2dec3" stroke-width="5"/>
+
+          <!-- Vertical corner seam ambient occlusion -->
+          <line x1="198" y1="108" x2="198" y2="342" stroke="rgba(96,58,32,0.22)" stroke-width="5"/>
+
+          <!-- WARM PLANKED OAK FLOOR (full bottom edge bleed) -->
+          <polygon points="-160,446 198,342 640,456 640,660 -160,660" fill="url(#floorGrad)"/>
+          <!-- Perspective floor plank seams radiating from corner vertex (198, 342) -->
+          <g stroke="rgba(92,50,24,0.18)" stroke-width="1.8">
+            <line x1="198" y1="342" x2="-90" y2="620"/>
+            <line x1="198" y1="342" x2="40" y2="640"/>
+            <line x1="198" y1="342" x2="165" y2="650"/>
+            <line x1="198" y1="342" x2="295" y2="650"/>
+            <line x1="198" y1="342" x2="430" y2="640"/>
+            <line x1="198" y1="342" x2="575" y2="620"/>
+            <!-- Horizontal plank breaks -->
+            <line x1="80" y1="402" x2="352" y2="402" stroke-opacity="0.65"/>
+            <line x1="-20" y1="464" x2="510" y2="464" stroke-opacity="0.55"/>
+          </g>
+          <!-- Baseboards -->
+          <line x1="-160" y1="446" x2="198" y2="342" stroke="#8c542c" stroke-width="8"/>
+          <line x1="198" y1="342" x2="640" y2="456" stroke="#824d28" stroke-width="8"/>
+
+          <!-- ARCHED LEFT-WALL WINDOW FRAME & MULLIONS -->
+          <path d="M 38,256 L 38,166 A 62,62 0 0,1 162,152 L 162,240 Z" fill="none" stroke="#c78a54" stroke-width="11" stroke-linejoin="round"/>
+          <path d="M 38,256 L 38,166 A 62,62 0 0,1 162,152 L 162,240 Z" fill="none" stroke="#8c542c" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Window mullions -->
+          <line x1="100" y1="108" x2="100" y2="248" stroke="#c78a54" stroke-width="5"/>
+          <line x1="38" y1="194" x2="162" y2="180" stroke="#c78a54" stroke-width="5"/>
+          <!-- Deep wooden window sill -->
+          <polygon points="28,258 172,240 176,251 30,270" fill="#dfa974"/>
+          <polygon points="30,270 176,251 176,257 30,276" fill="#9e6438"/>
+          <!-- Tiny bud vase on sill -->
+          <rect x="48" y="246" width="11" height="14" rx="4" fill="#fff5e6"/>
+          <circle cx="53.5" cy="242" r="4.5" fill="#9bc298"/>
+
+          <!-- Upper corner twinkling fairy light swag -->
+          <path d="M 150,96 Q 198,136 254,102" fill="none" stroke="#9b6a42" stroke-width="1.8"/>
+          <circle cx="166" cy="110" r="6" fill="rgba(255,226,138,0.45)"/><circle cx="166" cy="110" r="2.8" fill="#fff8d6"/>
+          <circle cx="198" cy="121" r="7" fill="rgba(255,226,138,0.52)"/><circle cx="198" cy="121" r="3.2" fill="#fff8d6"/>
+          <circle cx="232" cy="112" r="6" fill="rgba(255,226,138,0.45)"/><circle cx="232" cy="112" r="2.8" fill="#fff8d6"/>
+
+          <!-- RETRO PASTEL SAGE-MINT MINI FRIDGE tucked snugly into corner alcove -->
+          <g id="corner-fridge">
+            <!-- Overhead built-in wood cabinet + golden LED strip -->
+            <rect x="162" y="138" width="76" height="58" rx="4" fill="#a86d3e"/>
+            <rect x="166" y="144" width="32" height="46" rx="2" fill="#bd804b"/>
+            <rect x="202" y="144" width="32" height="46" rx="2" fill="#bd804b"/>
+            <rect x="164" y="196" width="72" height="5" fill="#ffe6a0"/>
+            <!-- Fridge body shadow -->
+            <ellipse cx="200" cy="356" rx="40" ry="9" fill="rgba(68,38,18,0.28)"/>
+            <!-- Sage-mint rounded fridge -->
+            <rect x="166" y="202" width="68" height="150" rx="14" fill="url(#fridgeMint)" stroke="#7b9e8b" stroke-width="2"/>
+            <!-- Freezer door split -->
+            <line x1="168" y1="254" x2="232" y2="254" stroke="#7b9e8b" stroke-width="2.2"/>
+            <!-- Gloss highlight -->
+            <rect x="174" y="210" width="8" height="132" rx="4" fill="rgba(255,255,255,0.42)"/>
+            <!-- Chrome handles -->
+            <rect x="218" y="220" width="6" height="24" rx="3" fill="#fff7ec" stroke="#b09a84" stroke-width="1"/>
+            <rect x="218" y="268" width="6" height="42" rx="3" fill="#fff7ec" stroke="#b09a84" stroke-width="1"/>
+            <!-- Tiny sticky note & heart magnet -->
+            <rect x="186" y="268" width="18" height="18" rx="2" fill="#ffe699" transform="rotate(-6 195 277)"/>
+            <path d="M196,228 C193,224 188,228 196,235 C204,228 199,224 196,228 Z" fill="#e79aa8"/>
+            <!-- Strawberry milk carton on top of fridge -->
+            <rect x="178" y="182" width="14" height="20" rx="2" fill="#fff4f6"/>
+            <rect x="178" y="188" width="14" height="8" fill="#f08ea0"/>
+            <rect x="200" y="188" width="12" height="14" rx="4" fill="#f5c46b"/>
+          </g>
+
+          <!-- UPPER RIGHT WALL: Functional Wooden Wall Clock -->
+          <g id="wall-clock-svg" transform="translate(266, 152)">
+            <circle cx="0" cy="0" r="25" fill="#b47746" stroke="#7a4826" stroke-width="2.4"/>
+            <circle cx="0" cy="0" r="20" fill="#fff8ea"/>
+            <circle cx="0" cy="-15" r="1.6" fill="#7a4826"/>
+            <circle cx="15" cy="0" r="1.6" fill="#7a4826"/>
+            <circle cx="0" cy="15" r="1.6" fill="#7a4826"/>
+            <circle cx="-15" cy="0" r="1.6" fill="#7a4826"/>
+            <line id="clock-hour" x1="0" y1="0" x2="-3" y2="-11" stroke="#5c361c" stroke-width="3" stroke-linecap="round"/>
+            <line id="clock-min" x1="0" y1="0" x2="-5" y2="-15" stroke="#c97385" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="2.6" fill="#5c361c"/>
+          </g>
+
+          <!-- FLOATING HONEY-WOOD BOOKSHELF (upper right) -->
+          <g transform="translate(306, 114)">
+            <rect x="12" y="54" width="6" height="18" rx="2" fill="#8d5630"/>
+            <rect x="98" y="54" width="6" height="18" rx="2" fill="#8d5630"/>
+            <rect x="0" y="48" width="118" height="9" rx="4" fill="#c78a54"/>
+            <!-- Mini pastel books -->
+            <rect x="14" y="18" width="11" height="30" rx="2" fill="#e8b4b8"/>
+            <rect x="27" y="14" width="12" height="34" rx="2" fill="#c7d8c2"/>
+            <rect x="41" y="20" width="10" height="28" rx="2" fill="#f3d79e"/>
+            <!-- Mini framed star doodle -->
+            <rect x="60" y="12" width="24" height="28" rx="3" fill="#fffaf0" stroke="#b98657" stroke-width="2.5"/>
+            <polygon points="72,19 74,24 79,25 75,28 76,33 72,30 68,33 69,28 65,25 70,24" fill="#f0b643"/>
+            <!-- Mini glowing candle jar -->
+            <rect x="92" y="34" width="14" height="14" rx="3" fill="#fff4db"/>
+            <circle cx="99" cy="27" r="6" fill="rgba(255,214,120,0.5)"/>
+            <path d="M99,22 C101,26 101,29 99,31 C97,29 97,26 99,22 Z" fill="#ffb84d"/>
+          </g>
+
+          <!-- COZY HONEY-WOOD BED along right angled wall -->
+          <g id="cozy-bed">
+            <!-- Floor ambient shadow -->
+            <polygon points="222,380 448,438 464,412 246,356" fill="rgba(70,38,18,0.24)"/>
+            <!-- Timber headboard -->
+            <rect x="234" y="246" width="84" height="82" rx="18" fill="#a86d3e" stroke="#7a4826" stroke-width="2"/>
+            <!-- Fluffy layered pillows -->
+            <ellipse cx="268" cy="292" rx="24" ry="15" fill="#fff9f0" transform="rotate(-10 268 292)"/>
+            <ellipse cx="302" cy="298" rx="24" ry="15" fill="#fff2e2" transform="rotate(-4 302 298)"/>
+            <!-- Mattress & quilted butter-peach-rose blanket -->
+            <polygon points="236,304 434,344 434,394 236,348" fill="url(#blanketGrad)" stroke="#d98e96" stroke-width="2"/>
+            <path d="M236,304 Q326,336 434,344 L434,364 Q326,354 236,324 Z" fill="#fff7ee"/>
+            <!-- Timber bed frame & legs -->
+            <rect x="232" y="346" width="12" height="36" rx="4" fill="#8e5630"/>
+            <rect x="424" y="388" width="14" height="40" rx="4" fill="#8e5630"/>
+            <polygon points="232,344 438,390 438,404 232,358" fill="#b87a46"/>
+            <!-- Tiny curled-up sleeping cream cat plush on bed -->
+            <g transform="translate(342, 336)">
+              <ellipse cx="0" cy="0" rx="20" ry="12" fill="#fff6ea"/>
+              <path d="M-12,-8 L-16,-18 L-6,-11 Z" fill="#fff6ea"/>
+              <path d="M2,-10 L6,-19 L10,-8 Z" fill="#fff6ea"/>
+              <path d="M-10,-2 Q-6,1 -3,-2 M2,-2 Q6,1 9,-2" stroke="#6c4b39" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- FOREGROUND RIGHT NIGHTSTAND WITH STEAMING TEACUP -->
+          <g transform="translate(394, 356)">
+            <ellipse cx="36" cy="108" rx="34" ry="8" fill="rgba(68,38,18,0.24)"/>
+            <rect x="6" y="18" width="60" height="82" rx="6" fill="#be804b" stroke="#824f2c" stroke-width="1.8"/>
+            <rect x="12" y="28" width="48" height="22" rx="4" fill="#d89d68"/>
+            <circle cx="36" cy="39" r="3.4" fill="#ffe6b0"/>
+            <rect x="12" y="56" width="48" height="22" rx="4" fill="#d19560"/>
+            <circle cx="36" cy="67" r="3.4" fill="#ffe6b0"/>
+            <rect x="2" y="12" width="68" height="9" rx="4" fill="#e2b07d"/>
+            <!-- Steaming ceramic teacup -->
+            <ellipse cx="32" cy="10" rx="14" ry="4" fill="#fff2e2"/>
+            <rect x="23" y="-4" width="18" height="14" rx="4" fill="#fffaf2"/>
+            <path d="M41,-1 Q46,-1 46,3 Q46,7 41,7" fill="none" stroke="#fffaf2" stroke-width="2.2"/>
+            <path d="M28,-10 Q30,-16 28,-20 M35,-9 Q37,-15 35,-19" fill="none" stroke="rgba(255,250,240,0.72)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- GLOWING VANITY DRESSING TABLE (foreground left angled wall) -->
+          <g id="vanity-desk">
+            <ellipse cx="82" cy="422" rx="66" ry="12" fill="rgba(68,38,18,0.24)"/>
+            <!-- Desk legs -->
+            <rect x="24" y="346" width="10" height="72" rx="3" fill="#8d5630"/>
+            <rect x="124" y="330" width="10" height="68" rx="3" fill="#8d5630"/>
+            <!-- Desk top & drawers -->
+            <polygon points="14,322 146,300 156,318 20,342" fill="#e3b17e"/>
+            <polygon points="20,342 156,318 156,348 20,374" fill="url(#woodDesk)"/>
+            <circle cx="62" cy="356" r="3.4" fill="#ffe6b0"/>
+            <circle cx="116" cy="345" r="3.4" fill="#ffe6b0"/>
+            <!-- Glowing oval vanity mirror tucked neatly on lower-left edge -->
+            <ellipse cx="52" cy="292" rx="22" ry="30" fill="#fff7e6" stroke="#c78a54" stroke-width="4.5" transform="skewY(-7)"/>
+            <circle cx="38" cy="264" r="3" fill="#ffe699"/>
+            <circle cx="64" cy="260" r="3" fill="#ffe699"/>
+            <!-- Perfume bottle & brush cup -->
+            <rect x="88" y="298" width="12" height="16" rx="4" fill="#f5b8c2"/>
+            <rect x="91" y="293" width="6" height="5" rx="1" fill="#e6be6c"/>
+            <!-- Soft round cream plush stool -->
+            <ellipse cx="92" cy="410" rx="22" ry="9" fill="rgba(68,38,18,0.22)"/>
+            <rect x="78" y="392" width="6" height="18" rx="2" fill="#8d5630"/>
+            <rect x="100" y="392" width="6" height="18" rx="2" fill="#8d5630"/>
+            <ellipse cx="92" cy="388" rx="24" ry="11" fill="#fff6ea"/>
+          </g>
+        </svg>
+
+        <!-- Clickable window glass hit area for bonus fireworks in Act 4 -->
+        <div id="window-click-zone" aria-label="Window to winter sky"></div>
+        <!-- Visual knock ripples & *knock* *knock* label -->
+        <div id="window-knock-fx" aria-hidden="true"></div>
+
+        <!-- Soft painterly winter bird -->
+        <div id="winter-bird" aria-hidden="true">
+          <svg viewBox="0 0 56 44" width="100%" height="100%">
+            <defs>
+              <radialGradient id="birdBody" cx="42%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffd5dc"/>
+                <stop offset="100%" stop-color="#e39aa8"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="26" cy="26" rx="15" ry="12" fill="url(#birdBody)" />
+            <ellipse cx="29" cy="29" rx="10" ry="7.5" fill="#fff5ef" />
+            <path d="M12,24 C4,20 3,14 9,16 C12,18 14,22 14,24 Z" fill="#d98998" />
+            <path d="M22,22 Q16,28 24,31 Q29,28 22,22 Z" fill="#db91a0" />
+            <polygon points="39,20 48,22 39,26" fill="#f2b85b" />
+            <circle cx="34" cy="20" r="2.7" fill="#3a261c" />
+            <circle cx="33.2" cy="19" r="0.9" fill="#ffffff" />
+            <ellipse cx="30" cy="24" rx="3.2" ry="2" fill="#ff8fa5" opacity="0.58" />
+            <line x1="23" y1="37" x2="22" y2="42" stroke="#8a5a3c" stroke-width="2" stroke-linecap="round" />
+            <line x1="29" y1="37" x2="30" y2="42" stroke="#8a5a3c" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Golden Lamp Glow Pool -->
+        <div id="lamp-glow-pool"></div>
+
+        <!-- Customizable Furniture Slots -->
+        <div id="slot-window-decor" class="room-slot"></div>
+        <div id="slot-lighting" class="room-slot"></div>
+        <div id="slot-flooring" class="room-slot"></div>
+        <div id="slot-plant" class="room-slot"></div>
+        <div id="slot-comfort" class="room-slot"></div>
+
+        <!-- Secret Emergency Biscuit peeking under rug -->
+        <div id="secret-biscuit" role="button" aria-label="Something peeking under the rug">
+          <svg viewBox="0 0 56 44" width="100%" height="100%">
+            <path d="M12,14 Q16,6 24,10 Q32,6 40,10 Q48,8 48,18 Q52,26 44,32 Q36,38 28,34 Q18,38 12,30 Q4,26 12,14 Z"
+                  fill="#f3cb84" stroke="#b38246" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M15,16 Q28,12 42,16" fill="none" stroke="#fff2d2" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+            <circle cx="22" cy="21" r="1.9" fill="#a8763e" />
+            <circle cx="32" cy="20" r="1.9" fill="#a8763e" />
+            <circle cx="27" cy="27" r="1.9" fill="#a8763e" />
+            <circle cx="37" cy="26" r="1.9" fill="#a8763e" />
+          </svg>
+        </div>
+
+        <!-- Act 1 Mysterious Cardboard Package -->
+        <div id="gift-box-wrap" role="button" aria-label="Tap three times to open the package">
+          <div class="box-hint-label" id="box-label">A little something for the year ahead...</div>
+          <svg viewBox="0 0 180 160" width="100%" height="100%" overflow="visible">
+            <defs>
+              <linearGradient id="boxGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e8c39b"/>
+                <stop offset="100%" stop-color="#c49263"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="90" cy="146" rx="68" ry="11" fill="rgba(72,38,18,0.22)" />
+            <rect x="26" y="54" width="128" height="90" rx="10" fill="url(#boxGrad)" />
+            <rect x="26" y="54" width="128" height="16" fill="rgba(138,88,46,0.22)" />
+            <path d="M26,54 L90,54 L82,30 L16,34 Z" fill="#efd0ab" />
+            <path d="M90,54 L154,54 L164,34 L98,30 Z" fill="#e2ba8e" />
+            <rect x="81" y="54" width="18" height="90" fill="#e79aa8" />
+            <rect x="26" y="92" width="128" height="16" fill="#e79aa8" />
+            <g transform="translate(90,52)">
+              <path d="M-2,0 C-22,-24 -42,-8 -28,6 C-18,16 -4,6 -2,0 Z" fill="#f2b2be" />
+              <path d="M2,0 C22,-24 42,-8 28,6 C18,16 4,6 2,0 Z" fill="#f2b2be" />
+              <circle cx="0" cy="0" r="8.5" fill="#d97b8e" />
+            </g>
+            <g transform="translate(114, 72) rotate(9)">
+              <line x1="0" y1="0" x2="-10" y2="-16" stroke="#966642" stroke-width="1.6" />
+              <rect x="-4" y="-2" width="52" height="28" rx="5" fill="#fffaf0" />
+              <circle cx="3" cy="6" r="2.2" fill="#e79aa8" />
+              <text id="box-tag-text" x="24" y="17" text-anchor="middle" font-family="Caveat, cursive" font-size="14" font-weight="700" fill="#684632">For: Sia</text>
+            </g>
+          </svg>
+          <div class="box-tap-pill" id="box-tap-pill">Tap 3 times to open</div>
+        </div>
+
+        <!-- PENGU: Soft Black-and-White Plush Penguin Companion (360×360 Canvas) -->
+        <div id="creature-wrap" role="button" aria-label="Pengu">
+          <canvas id="creature-canvas" width="360" height="360"></canvas>
+        </div>
+
+        <!-- Woven Keepsake Basket (Act 3) -->
+        <div id="wish-basket-wrap">
+          <div class="basket-slots">
+            <div class="b-slot" id="bs0"></div>
+            <div class="b-slot" id="bs1"></div>
+            <div class="b-slot" id="bs2"></div>
+          </div>
+          <svg viewBox="0 0 110 86" width="100%" height="100%">
+            <ellipse cx="55" cy="78" rx="44" ry="7" fill="rgba(72,38,18,0.22)" />
+            <path d="M22,34 C22,6 88,6 88,34" fill="none" stroke="#a67247" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M22,34 C22,6 88,6 88,34" fill="none" stroke="#d49e6b" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M16,32 L94,32 L84,74 C82,78 28,78 26,74 Z" fill="#dcb182" />
+            <path d="M20,44 L90,44 M22,56 L88,56 M25,68 L85,68" stroke="#a67448" stroke-width="2" opacity="0.55" />
+            <path d="M36,32 L38,76 M55,32 L55,76 M74,32 L72,76" stroke="#a67448" stroke-width="2" opacity="0.55" />
+            <rect x="12" y="28" width="86" height="10" rx="5" fill="#ecc9a0" />
+            <g id="basket-gold-bow" transform="translate(55, 32)" style="opacity:0; transition: opacity 0.45s ease;">
+              <path d="M-2,0 C-18,-18 -30,-4 -20,6 C-12,12 -3,4 -2,0 Z" fill="#ffe085" />
+              <path d="M2,0 C18,-18 30,-4 20,6 C12,12 3,4 2,0 Z" fill="#ffe085" />
+              <circle cx="0" cy="0" r="6" fill="#e8ae38" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Floating Wish Orbs & Warm Bokeh -->
+        <div id="floating-wishes-layer"></div>
+        <div id="bokeh-layer"></div>
+
+        <!-- Cozy Ambient Dimmer -->
+        <div id="room-dimmer"></div>
+
+        <!-- Dialogue Bubble -->
+        <div id="dialogue-bubble"></div>
+
+        <!-- Indoor FX Canvas -->
+        <canvas id="fx-canvas"></canvas>
+      </div>
+
+      <!-- Countdown Overlay (sits above room zoom) -->
+      <div id="countdown-overlay"></div>
+
+      <!-- FULL-STAGE REALISTIC GOLDEN SPARKLER FIREWORKS FINALE -->
+      <div id="finale-sky-overlay">
+        <canvas id="finale-sky-canvas"></canvas>
+        <div id="ny-banner">
+          <div class="ny-banner-title" id="ny-banner-title">Happy New Year 2027 Sia</div>
+        </div>
+        <div id="finale-pic-cta-wrap">
+          <button class="cta-btn gold" id="take-pic-btn" type="button">Take a picture!</button>
+        </div>
+      </div>
+
+      <!-- BOTTOM INTERACTIVE DOCK -->
+      <div id="bottom-dock"></div>
+
+      <!-- Camera Flash -->
+      <div id="flash-overlay"></div>
+
+      <!-- ACT 5: FINALE POLAROID & BOOKPLATE WISH CARD -->
+      <div id="finale-screen">
+        <div class="polaroid-preview-shell">
+          <canvas id="polaroid-canvas" width="900" height="1120"></canvas>
+        </div>
+
+        <div class="bookplate-card">
+          <div class="bp-title" id="bp-title">Happy New Year, Sia!</div>
+          <p class="bp-msg">
+            May 2027 bring you unexpected adventures, silly laughs, good food, peaceful nights, and countless little reasons to smile — plus plenty of emergency biscuits. And remember… even the smallest things can make a year magical.
+          </p>
+          <div class="bp-chips" id="bp-chips"></div>
+          <div class="bp-footer" id="bp-footer">A memory worth keeping · 01.01.2027</div>
+        </div>
+
+        <div class="finale-actions">
+          <button class="cta-btn gold" id="save-polaroid-btn" type="button">Save My Little World</button>
+          <button class="cta-btn secondary" id="visit-again-btn" type="button">Visit Again</button>
+        </div>
+      </div>
+
+      <!-- Long-Press Fallback Modal -->
+      <div id="save-modal" role="dialog" aria-modal="true">
+        <div class="save-modal-card">
+          <div style="font-family:'Fraunces',serif; font-weight:700; font-size:1.15rem;">Hold to Save Your Polaroid</div>
+          <img id="save-modal-img" alt="Sia's 2027 Polaroid keepsake" />
+          <div class="save-modal-note">Press and hold the photo above to save it straight to your gallery.</div>
+          <button class="cta-btn secondary" id="close-save-modal" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       CONFIGURATION
+       ======================================================================== */
+    const CONFIG = {
+      name: "Sia",
+      year: 2027,
+      dateStamp: "01.01.2027"
+    };
+
+    (function applyQueryName() {
+      try {
+        const q = new URLSearchParams(window.location.search).get("name");
+        if (q && q.trim()) CONFIG.name = q.trim().slice(0, 26);
+      } catch (_) {}
+      document.title = `A Little Place Called ${CONFIG.year} · For ${CONFIG.name}`;
+      document.getElementById("act-pill").textContent = `For ${CONFIG.name}`;
+      document.getElementById("box-tag-text").textContent = `For: ${CONFIG.name}`;
+      document.getElementById("ny-banner-title").textContent = `Happy New Year ${CONFIG.year} ${CONFIG.name}`;
+      document.getElementById("bp-title").textContent = `Happy New Year, ${CONFIG.name}!`;
+      document.getElementById("bp-footer").textContent = `A memory worth keeping · ${CONFIG.dateStamp}`;
+    })();
+
+    /* ========================================================================
+       APP STATE
+       ======================================================================== */
+    const state = {
+      act: 1,
+      boxTaps: 0,
+      activeCat: "lighting",
+      room: { lighting: null, flooring: null, window: null, plant: null, comfort: null },
+      wishes: [],
+      foundBiscuit: false,
+      pose: "idle",
+      clockMode: "1158",
+      goldenSnow: false,
+      finaleActive: false,
+      boopIdx: 0,
+      blinkVal: 0,
+      nextBlinkAt: performance.now() + 2600,
+      blinkStart: 0,
+      walking: false,
+      walkPhase: 0,
+      walkRaf: null,
+      walkTimers: []
+    };
+
+    /* ========================================================================
+       CATALOG DATA (30 Room Items + 9 Real 2027 Gift Options)
+       ======================================================================== */
+    const ROOM_CATEGORIES = [
+      { id: "lighting", label: "Light" },
+      { id: "flooring", label: "Rug" },
+      { id: "window", label: "Window" },
+      { id: "plant", label: "Plant" },
+      { id: "comfort", label: "Cozy" }
+    ];
+
+    const ITEMS = {
+      lighting: [
+        { id: "mushroom", name: "Mushroom", quote: "Excellent. Mushroom-approved lighting!",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="91" rx="22" ry="6" fill="rgba(92,54,28,0.2)"/><path d="M36,52 C34,76 32,88 50,88 C68,88 66,76 64,52 Z" fill="#fff2dc"/><ellipse cx="50" cy="52" rx="34" ry="11" fill="#f7dec2"/><path d="M16,50 C18,15 82,15 84,50 Z" fill="#df7b77"/><circle cx="34" cy="35" r="6" fill="#fff5e6"/><circle cx="58" cy="28" r="5" fill="#fff5e6"/><circle cx="69" cy="40" r="4.2" fill="#fff5e6"/><circle cx="46" cy="42" r="3" fill="#fff5e6" opacity="0.88"/></svg>` },
+        { id: "moon", name: "Moon", quote: "Oooh, maximum sleepy-cozy energy!",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="91" rx="22" ry="5.5" fill="rgba(92,54,28,0.2)"/><rect x="30" y="82" width="40" height="9" rx="4.5" fill="#b98253"/><path d="M50,82 L50,42 C50,22 62,18 68,20" fill="none" stroke="#cf9a4d" stroke-width="4" stroke-linecap="round"/><path d="M40,26 A22,22 0 1,0 64,56 A16,16 0 1,1 40,26 Z" fill="#ffe99f"/><circle cx="65" cy="44" r="3.5" fill="#fff8d6"/></svg>` },
+        { id: "star", name: "Star", quote: "Now we technically own a tiny star.",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="91" rx="22" ry="5.5" fill="rgba(92,54,28,0.2)"/><rect x="34" y="81" width="32" height="9" rx="4.5" fill="#c48e5f"/><line x1="50" y1="81" x2="50" y2="54" stroke="#9e6d44" stroke-width="3.2"/><polygon points="50,14 60,36 84,39 66,55 71,78 50,66 29,78 34,55 16,39 40,36" fill="#ffdf82"/><polygon points="50,22 57,38 74,40 60,51 64,66 50,58" fill="#fff6cd" opacity="0.65"/></svg>` },
+        { id: "lantern", name: "Paper Lantern", quote: "Ooh! Warm festival lantern vibes!",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="46" r="34" fill="rgba(255,212,120,0.34)"/><line x1="50" y1="6" x2="50" y2="20" stroke="#8a5a36" stroke-width="3" stroke-linecap="round"/><rect x="36" y="18" width="28" height="7" rx="3" fill="#7c4d2d"/><ellipse cx="50" cy="46" rx="24" ry="26" fill="#ffca7a" stroke="#e09042" stroke-width="2"/><ellipse cx="50" cy="46" rx="14" ry="26" fill="#ffe7ad" opacity="0.58"/><path d="M28,36 Q50,41 72,36 M27,48 Q50,53 73,48 M30,59 Q50,63 70,59" fill="none" stroke="#d9863b" stroke-width="1.6" opacity="0.65"/><rect x="38" y="68" width="24" height="6" rx="3" fill="#7c4d2d"/><line x1="50" y1="74" x2="50" y2="86" stroke="#d86b72" stroke-width="3"/><circle cx="50" cy="87" r="4.5" fill="#e67e85"/></svg>` },
+        { id: "desklamp", name: "Desk Lamp", quote: "Study mode or cozy late-night snack mode?",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><ellipse cx="50" cy="90" rx="26" ry="6" fill="rgba(92,54,28,0.2)"/><polygon points="58,38 92,76 42,84" fill="rgba(255,232,148,0.32)"/><rect x="26" y="80" width="42" height="9" rx="4.5" fill="#89a894"/><path d="M36,80 L30,52 L54,28" fill="none" stroke="#b69062" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="52" r="4.5" fill="#e6c48a"/><path d="M44,20 L70,22 L76,42 L44,38 Z" fill="#a8c9b4" stroke="#6f917b" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="40" r="6" fill="#fff5be"/></svg>` },
+        { id: "candle", name: "Candle Glow", quote: "Soft, warm, zero smoke. Pengu-approved!",
+          svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="30" r="24" fill="rgba(255,214,112,0.42)"/><ellipse cx="50" cy="86" rx="30" ry="7" fill="rgba(92,54,28,0.2)"/><ellipse cx="50" cy="80" rx="28" ry="8" fill="#e5d0bc"/><rect x="33" y="42" width="34" height="39" rx="6" fill="#fff7ea" stroke="#e4cfb6" stroke-width="1.5"/><path d="M34,48 Q41,58 46,48 Q52,62 59,49 Q64,56 67,48" fill="none" stroke="#ffefd6" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="36" x2="50" y2="43" stroke="#5e402d" stroke-width="2.4"/><path d="M50,16 C59,28 58,36 50,38 C42,36 41,28 50,16 Z" fill="#ffad3b"/><path d="M50,23 C54,29 54,34 50,35 C46,34 46,29 50,23 Z" fill="#fff6be"/><circle cx="30" cy="79" r="5" fill="#9bc298"/><circle cx="70" cy="79" r="4.5" fill="#a8cf9f"/></svg>` }
+      ],
+      flooring: [
+        { id: "cloud", name: "Cloud Rug", quote: "Finally! A floor that feels like a hug!",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><ellipse cx="130" cy="56" rx="116" ry="26" fill="rgba(82,46,22,0.16)"/><path d="M26,48 C18,34 36,18 62,24 C74,10 112,10 128,22 C146,10 184,12 198,24 C224,18 242,34 234,48 C244,62 222,76 196,72 C180,82 146,82 130,74 C112,82 78,82 62,72 C36,76 16,62 26,48 Z" fill="#fff9f0"/><path d="M48,48 Q84,38 130,44 Q176,38 212,48" fill="none" stroke="#eedcc8" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/></svg>` },
+        { id: "strawberry", name: "Strawberry", quote: "Bold choice. Very delicious floor.",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><ellipse cx="130" cy="50" rx="112" ry="30" fill="#f5c3cc"/><ellipse cx="130" cy="50" rx="96" ry="22" fill="#ffe7ec" stroke="#e296a6" stroke-width="2.5" stroke-dasharray="8 6"/><circle cx="84" cy="48" r="8" fill="#e67e8b"/><circle cx="84" cy="42" r="3" fill="#81b389"/><circle cx="130" cy="52" r="9" fill="#e67e8b"/><circle cx="130" cy="45" r="3.4" fill="#81b389"/><circle cx="176" cy="48" r="8" fill="#e67e8b"/><circle cx="176" cy="42" r="3" fill="#81b389"/></svg>` },
+        { id: "gingham", name: "Gingham", quote: "Instant picnic vibes! I approve.",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><rect x="24" y="22" width="212" height="52" rx="14" fill="#eef4ea"/><g opacity="0.68"><rect x="40" y="24" width="24" height="48" fill="#b9d0b4"/><rect x="88" y="24" width="24" height="48" fill="#b9d0b4"/><rect x="136" y="24" width="24" height="48" fill="#b9d0b4"/><rect x="184" y="24" width="24" height="48" fill="#b9d0b4"/><rect x="26" y="34" width="208" height="14" fill="#a8c4a2"/><rect x="26" y="56" width="208" height="14" fill="#a8c4a2"/></g></svg>` },
+        { id: "daisy", name: "Daisy Rug", quote: "Tiny flowers everywhere! So sunny!",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><ellipse cx="130" cy="54" rx="112" ry="27" fill="rgba(82,46,22,0.16)"/><ellipse cx="130" cy="48" rx="110" ry="28" fill="#e8f3e2" stroke="#a6c89d" stroke-width="3"/><g transform="translate(72,46)"><circle cx="-6" cy="0" r="5" fill="#fff"/><circle cx="6" cy="0" r="5" fill="#fff"/><circle cx="0" cy="-6" r="5" fill="#fff"/><circle cx="0" cy="6" r="5" fill="#fff"/><circle cx="0" cy="0" r="4.5" fill="#ffcf54"/></g><g transform="translate(130,52)"><circle cx="-8" cy="0" r="6" fill="#fff"/><circle cx="8" cy="0" r="6" fill="#fff"/><circle cx="0" cy="-7" r="6" fill="#fff"/><circle cx="0" cy="7" r="6" fill="#fff"/><circle cx="0" cy="0" r="5" fill="#ffcf54"/></g><g transform="translate(188,46)"><circle cx="-6" cy="0" r="5" fill="#fff"/><circle cx="6" cy="0" r="5" fill="#fff"/><circle cx="0" cy="-6" r="5" fill="#fff"/><circle cx="0" cy="6" r="5" fill="#fff"/><circle cx="0" cy="0" r="4.5" fill="#ffcf54"/></g></svg>` },
+        { id: "lavender", name: "Lavender Rug", quote: "Soft purple clouds under my orange feet!",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><ellipse cx="130" cy="54" rx="112" ry="27" fill="rgba(82,46,22,0.16)"/><ellipse cx="130" cy="48" rx="112" ry="29" fill="#d3c2ec"/><ellipse cx="130" cy="48" rx="94" ry="21" fill="#ede4fa" stroke="#b39ddb" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="34" cy="48" r="5" fill="#b9a3de"/><circle cx="226" cy="48" r="5" fill="#b9a3de"/><ellipse cx="130" cy="48" rx="52" ry="9" fill="#e1d4f6"/></svg>` },
+        { id: "patchwork", name: "Patchwork", quote: "Every colour of cozy in one rug!",
+          svg: `<svg viewBox="0 0 260 90" width="100%" height="100%"><rect x="26" y="21" width="208" height="53" rx="10" fill="#fff5e6" stroke="#c8a888" stroke-width="2.5"/><g><rect x="30" y="25" width="40" height="22" rx="3" fill="#f7c4ce"/><rect x="70" y="25" width="40" height="22" rx="3" fill="#ffe4a1"/><rect x="110" y="25" width="40" height="22" rx="3" fill="#c7e2cf"/><rect x="150" y="25" width="40" height="22" rx="3" fill="#d9cef0"/><rect x="190" y="25" width="40" height="22" rx="3" fill="#ffd2b0"/><rect x="30" y="47" width="40" height="23" rx="3" fill="#ffe4a1"/><rect x="70" y="47" width="40" height="23" rx="3" fill="#c7e2cf"/><rect x="110" y="47" width="40" height="23" rx="3" fill="#ffd2b0"/><rect x="150" y="47" width="40" height="23" rx="3" fill="#f7c4ce"/><rect x="190" y="47" width="40" height="23" rx="3" fill="#b8d4e8"/></g><path d="M30,47 L230,47 M70,25 L70,70 M110,25 L110,70 M150,25 L150,70 M190,25 L190,70" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>` }
+      ],
+      window: [
+        { id: "fairy", name: "Fairy Lights", quote: "Twinkle level: officially magical.",
+          svg: `<svg viewBox="0 0 240 120" width="100%" height="100%"><path d="M6,16 Q120,64 234,16" fill="none" stroke="#996842" stroke-width="2.2"/><circle cx="28" cy="26" r="11" fill="rgba(255,226,138,0.5)"/><circle cx="28" cy="26" r="5" fill="#fff5c4"/><circle cx="62" cy="36" r="11" fill="rgba(255,226,138,0.5)"/><circle cx="62" cy="36" r="5" fill="#ffe194"/><circle cx="98" cy="40" r="12" fill="rgba(255,226,138,0.55)"/><circle cx="98" cy="40" r="5.5" fill="#fff7d4"/><circle cx="136" cy="40" r="12" fill="rgba(255,226,138,0.55)"/><circle cx="136" cy="40" r="5.5" fill="#ffe194"/><circle cx="174" cy="35" r="11" fill="rgba(255,226,138,0.5)"/><circle cx="174" cy="35" r="5" fill="#fff5c4"/><circle cx="208" cy="26" r="11" fill="rgba(255,226,138,0.5)"/><circle cx="208" cy="26" r="5" fill="#ffe194"/></svg>` },
+        { id: "stars", name: "Hanging Stars", quote: "Like living inside a snow globe!",
+          svg: `<svg viewBox="0 0 240 120" width="100%" height="100%"><line x1="56" y1="0" x2="56" y2="54" stroke="#e5cfad" stroke-width="1.8"/><polygon points="56,42 61,52 72,53 64,61 66,72 56,66 46,72 48,61 40,53 51,52" fill="#ffe48f"/><line x1="120" y1="0" x2="120" y2="38" stroke="#e5cfad" stroke-width="1.8"/><polygon points="120,26 125,36 136,37 128,45 130,56 120,50 110,56 112,45 104,37 115,36" fill="#ffd2dc"/><line x1="184" y1="0" x2="184" y2="58" stroke="#e5cfad" stroke-width="1.8"/><polygon points="184,46 189,56 200,57 192,65 194,76 184,70 174,76 176,65 168,57 179,56" fill="#fff7e2"/></svg>` },
+        { id: "snowflakes", name: "Snowflakes", quote: "Winter aesthetic locked in.",
+          svg: `<svg viewBox="0 0 240 120" width="100%" height="100%"><line x1="60" y1="0" x2="60" y2="48" stroke="#e8eff8" stroke-width="1.6"/><g transform="translate(60,54)" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"><line x1="0" y1="-12" x2="0" y2="12"/><line x1="-10" y1="-6" x2="10" y2="6"/><line x1="-10" y1="6" x2="10" y2="-6"/></g><line x1="120" y1="0" x2="120" y2="36" stroke="#e8eff8" stroke-width="1.6"/><g transform="translate(120,44)" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"><line x1="0" y1="-14" x2="0" y2="14"/><line x1="-12" y1="-7" x2="12" y2="7"/><line x1="-12" y1="7" x2="12" y2="-7"/></g><line x1="180" y1="0" x2="180" y2="56" stroke="#e8eff8" stroke-width="1.6"/><g transform="translate(180,62)" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"><line x1="0" y1="-12" x2="0" y2="12"/><line x1="-10" y1="-6" x2="10" y2="6"/><line x1="-10" y1="6" x2="10" y2="-6"/></g></svg>` },
+        { id: "moongarland", name: "Moon Garland", quote: "Tiny moons swaying right above us!",
+          svg: `<svg viewBox="0 0 240 120" width="100%" height="100%"><path d="M8,18 Q120,62 232,18" fill="none" stroke="#d9b46c" stroke-width="2.2"/><g transform="translate(46,35)"><line x1="0" y1="-6" x2="0" y2="16" stroke="#e5c882" stroke-width="1.6"/><path d="M0,12 A11,11 0 1,0 10,32 A8,8 0 1,1 0,12 Z" fill="#ffe699"/></g><g transform="translate(94,44)"><line x1="0" y1="-4" x2="0" y2="24" stroke="#e5c882" stroke-width="1.6"/><circle cx="0" cy="26" r="5" fill="#fff5d4"/></g><g transform="translate(120,46)"><line x1="0" y1="-4" x2="0" y2="14" stroke="#e5c882" stroke-width="1.6"/><path d="M0,10 A13,13 0 1,0 11,34 A9.5,9.5 0 1,1 0,10 Z" fill="#fff0b8"/></g><g transform="translate(152,44)"><line x1="0" y1="-4" x2="0" y2="22" stroke="#e5c882" stroke-width="1.6"/><circle cx="0" cy="24" r="5" fill="#ffd8e0"/></g><g transform="translate(194,34)"><line x1="0" y1="-5" x2="0" y2="15" stroke="#e5c882" stroke-width="1.6"/><path d="M0,11 A11,11 0 1,0 10,31 A8,8 0 1,1 0,11 Z" fill="#ffe699"/></g></svg>` },
+        { id: "curtains", name: "Pastel Curtains", quote: "Fancy soft pink curtains! Peak princess room.",
+          svg: `<svg viewBox="0 0 240 220" width="100%" height="100%" preserveAspectRatio="none"><rect x="4" y="6" width="232" height="9" rx="4.5" fill="#b47b4e"/><path d="M12,15 L92,15 Q74,80 34,116 Q58,158 58,214 L12,214 Z" fill="#f7c8d3" opacity="0.9"/><path d="M26,15 Q30,100 22,214 M48,15 Q42,88 30,214" fill="none" stroke="#e69fb0" stroke-width="2" opacity="0.5"/><path d="M228,15 L148,15 Q166,80 206,116 Q182,158 182,214 L228,214 Z" fill="#fff6eb" opacity="0.92"/><path d="M214,15 Q210,100 218,214 M192,15 Q198,88 210,214" fill="none" stroke="#e8d2bc" stroke-width="2" opacity="0.55"/><rect x="10" y="109" width="28" height="10" rx="5" fill="#e28ea2"/><rect x="202" y="109" width="28" height="10" rx="5" fill="#e28ea2"/></svg>` },
+        { id: "birdfeeder", name: "Bird Feeder", quote: "Yay! A tiny cafe for winter birdies!",
+          svg: `<svg viewBox="0 0 240 120" width="100%" height="100%"><line x1="120" y1="0" x2="120" y2="30" stroke="#996842" stroke-width="2.4"/><polygon points="78,56 120,26 162,56" fill="#b67a4c" stroke="#7d4c2a" stroke-width="2" stroke-linejoin="round"/><rect x="92" y="54" width="56" height="34" rx="4" fill="#eed6b8" stroke="#9f6d43" stroke-width="2"/><rect x="82" y="84" width="76" height="9" rx="4" fill="#b67a4c"/><ellipse cx="120" cy="83" rx="22" ry="5" fill="#f3c86c"/><ellipse cx="144" cy="72" rx="11" ry="9" fill="#f4b5c2"/><ellipse cx="147" cy="74" rx="7" ry="5.5" fill="#fff6f2"/><polygon points="154,68 162,70 154,73" fill="#ff9f43"/><circle cx="150" cy="68" r="1.8" fill="#2c2420"/></svg>` }
+      ],
+      plant: [
+        { id: "cactus", name: "Cactus", quote: "He looks polite. Do not poke.",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="102" rx="28" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M26,64 L74,64 L66,100 L34,100 Z" fill="#d98c6e"/><rect x="22" y="56" width="56" height="10" rx="5" fill="#e6a183"/><rect x="34" y="18" width="32" height="40" rx="16" fill="#9bc29b"/><path d="M34,36 C22,36 22,22 30,22" fill="none" stroke="#9bc29b" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="18" r="7" fill="#f7a8b8"/><circle cx="44" cy="38" r="2.2" fill="#3b2820"/><circle cx="56" cy="38" r="2.2" fill="#3b2820"/><path d="M46,43 Q50,46 54,43" fill="none" stroke="#6c4936" stroke-width="2" stroke-linecap="round"/></svg>` },
+        { id: "sunflower", name: "Sunflower", quote: "I'm naming this one Sir Sunshine.",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="102" rx="28" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M28,68 L72,68 L65,100 L35,100 Z" fill="#fff4e4"/><rect x="24" y="60" width="52" height="10" rx="5" fill="#fffaf3"/><line x1="50" y1="60" x2="50" y2="34" stroke="#78a674" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="40" cy="50" rx="9" ry="5" fill="#88b884" transform="rotate(-28 40 50)"/><g transform="translate(50,28)"><circle cx="0" cy="-14" r="7" fill="#ffda6b"/><circle cx="10" cy="-10" r="7" fill="#ffda6b"/><circle cx="14" cy="0" r="7" fill="#ffda6b"/><circle cx="10" cy="10" r="7" fill="#ffda6b"/><circle cx="0" cy="14" r="7" fill="#ffda6b"/><circle cx="-10" cy="10" r="7" fill="#ffda6b"/><circle cx="-14" cy="0" r="7" fill="#ffda6b"/><circle cx="-10" cy="-10" r="7" fill="#ffda6b"/><circle cx="0" cy="0" r="11" fill="#8c5c3e"/><circle cx="-3.5" cy="-1" r="1.5" fill="#fff9f2"/><circle cx="3.5" cy="-1" r="1.5" fill="#fff9f2"/></g></svg>` },
+        { id: "sprout", name: "Sprout", quote: "Tiny guy! Please remind me to water him.",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="102" rx="28" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M27,62 L73,62 L65,100 L35,100 Z" fill="#c7e2d5"/><rect x="23" y="54" width="54" height="10" rx="5" fill="#dbf0e5"/><path d="M50,54 Q50,36 50,30" stroke="#76a373" stroke-width="5" stroke-linecap="round"/><path d="M50,38 C32,34 26,18 36,16 C44,14 50,26 50,38 Z" fill="#90c98d"/><path d="M50,38 C68,34 74,18 64,16 C56,14 50,26 50,38 Z" fill="#a7dca2"/></svg>` },
+        { id: "lavenderpot", name: "Lavender Pot", quote: "Smells like peaceful sleepy nights!",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="102" rx="28" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M26,64 L74,64 L66,100 L34,100 Z" fill="#f3e9dc"/><rect x="22" y="56" width="56" height="10" rx="5" fill="#fff7ec"/><path d="M36,58 Q30,36 28,22 M50,58 L50,16 M64,58 Q70,36 72,22" fill="none" stroke="#76a473" stroke-width="3.6" stroke-linecap="round"/><g fill="#a485d8"><circle cx="28" cy="22" r="5"/><circle cx="30" cy="30" r="5"/><circle cx="32" cy="38" r="4.5"/><circle cx="50" cy="16" r="5.5"/><circle cx="50" cy="25" r="5.5"/><circle cx="50" cy="34" r="5"/><circle cx="72" cy="22" r="5"/><circle cx="70" cy="30" r="5"/><circle cx="68" cy="38" r="4.5"/></g><g fill="#cbb6ef"><circle cx="26" cy="25" r="3"/><circle cx="48" cy="20" r="3.4"/><circle cx="74" cy="25" r="3"/></g></svg>` },
+        { id: "bonsai", name: "Tiny Bonsai", quote: "A whole miniature tree just for us!",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="100" rx="34" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M18,74 L82,74 L74,94 L26,94 Z" fill="#7c97ad"/><rect x="14" y="69" width="72" height="8" rx="4" fill="#99b3c7"/><path d="M46,72 C46,56 32,54 36,42 C40,32 58,34 62,48" fill="none" stroke="#855a3c" stroke-width="8" stroke-linecap="round"/><path d="M42,50 L28,44" stroke="#855a3c" stroke-width="5" stroke-linecap="round"/><ellipse cx="28" cy="40" rx="18" ry="10" fill="#7cb37d"/><ellipse cx="49" cy="28" rx="24" ry="12" fill="#92c98e"/><ellipse cx="68" cy="44" rx="17" ry="10" fill="#6da672"/><ellipse cx="46" cy="24" rx="14" ry="6" fill="#b4e0ae" opacity="0.7"/></svg>` },
+        { id: "tulip", name: "Tulip Pot", quote: "Colourful tulips! Instant happy mood!",
+          svg: `<svg viewBox="0 0 100 112" width="100%" height="100%"><ellipse cx="50" cy="102" rx="28" ry="6" fill="rgba(82,46,22,0.2)"/><path d="M26,64 L74,64 L66,100 L34,100 Z" fill="#f3c5cf"/><rect x="22" y="56" width="56" height="10" rx="5" fill="#fae0e6"/><path d="M36,58 L32,34 M50,58 L50,24 M64,58 L68,36" stroke="#78a674" stroke-width="4" stroke-linecap="round"/><path d="M34,58 Q20,44 26,38 Q36,48 36,58 Z" fill="#8dc289"/><path d="M66,58 Q80,44 74,38 Q64,48 64,58 Z" fill="#9ccf97"/><path d="M24,36 C24,24 40,24 40,36 C40,42 24,42 24,36 Z" fill="#ff98aa"/><path d="M41,28 C41,14 59,14 59,28 C59,36 41,36 41,28 Z" fill="#ffda70"/><path d="M60,38 C60,26 76,26 76,38 C76,44 60,44 60,38 Z" fill="#c1a6ec"/></svg>` }
+      ],
+      comfort: [
+        { id: "strawberry", name: "Berry Cushion", quote: "Peak lounging technology right there.",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="74" rx="36" ry="7" fill="rgba(82,46,22,0.2)"/><path d="M14,50 C14,22 86,22 86,50 C86,70 68,74 50,74 C32,74 14,70 14,50 Z" fill="#f294a5"/><path d="M36,24 Q50,38 64,24 Q50,14 36,24 Z" fill="#89be8c"/><circle cx="34" cy="48" r="2" fill="#ffe6ab"/><circle cx="50" cy="54" r="2" fill="#ffe6ab"/><circle cx="66" cy="48" r="2" fill="#ffe6ab"/></svg>` },
+        { id: "pillow", name: "Fluffy Pillow", quote: "Warning: may cause sudden naps.",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="74" rx="36" ry="7" fill="rgba(82,46,22,0.2)"/><rect x="14" y="20" width="72" height="50" rx="18" fill="#fff2d6"/><path d="M30,44 Q50,52 70,44" fill="none" stroke="#e5cb9f" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="16" cy="24" r="5" fill="#e69aa8"/><circle cx="84" cy="24" r="5" fill="#e69aa8"/><circle cx="16" cy="66" r="5" fill="#e69aa8"/><circle cx="84" cy="66" r="5" fill="#e69aa8"/></svg>` },
+        { id: "beanbag", name: "Beanbag", quote: "Once I sit in this, I'm never leaving.",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="75" rx="38" ry="7" fill="rgba(82,46,22,0.2)"/><path d="M12,60 C10,24 38,16 54,26 C72,18 90,34 88,60 C88,72 72,74 50,74 C28,74 12,72 12,60 Z" fill="#cec4e2"/><path d="M28,36 Q48,50 74,38" fill="none" stroke="#b0a4cc" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+        { id: "teddy", name: "Teddy Bear", quote: "Okay fine, Pengu shares the room with him!",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="76" rx="28" ry="6" fill="rgba(82,46,22,0.22)"/><circle cx="32" cy="18" r="9" fill="#c78e60"/><circle cx="68" cy="18" r="9" fill="#c78e60"/><circle cx="32" cy="18" r="4.5" fill="#f0d5be"/><circle cx="68" cy="18" r="4.5" fill="#f0d5be"/><ellipse cx="50" cy="58" rx="22" ry="19" fill="#c78e60"/><ellipse cx="50" cy="60" rx="12" ry="12" fill="#f5e3d0"/><ellipse cx="32" cy="68" rx="8" ry="6" fill="#b37b4f"/><ellipse cx="68" cy="68" rx="8" ry="6" fill="#b37b4f"/><circle cx="50" cy="30" r="19" fill="#d19a6d"/><ellipse cx="50" cy="34" rx="8" ry="6" fill="#f7e8d8"/><circle cx="43" cy="27" r="2.6" fill="#3b2618"/><circle cx="57" cy="27" r="2.6" fill="#3b2618"/><ellipse cx="50" cy="32" rx="3" ry="2" fill="#4f3320"/><path d="M44,45 L50,49 L56,45 L56,51 L50,49 L44,51 Z" fill="#f095a8"/></svg>` },
+        { id: "blanket", name: "Knit Blanket", quote: "Ultra-soft burrito wrap ready for deployment!",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="74" rx="38" ry="7" fill="rgba(82,46,22,0.22)"/><rect x="14" y="42" width="72" height="28" rx="12" fill="#f5d8be" stroke="#deb492" stroke-width="2"/><rect x="18" y="20" width="64" height="26" rx="11" fill="#fff2e2" stroke="#e4ceb6" stroke-width="2"/><path d="M26,30 Q34,25 42,30 Q50,35 58,30 Q66,25 74,30 M26,56 Q34,51 42,56 Q50,61 58,56 Q66,51 74,56" fill="none" stroke="#d9b08c" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="64" r="3" fill="#fff6eb"/><circle cx="86" cy="64" r="3" fill="#fff6eb"/></svg>` },
+        { id: "kittybed", name: "Kitty Bed", quote: "Shhh... little kitty is already dreaming!",
+          svg: `<svg viewBox="0 0 100 84" width="100%" height="100%"><ellipse cx="50" cy="74" rx="40" ry="8" fill="rgba(82,46,22,0.22)"/><ellipse cx="50" cy="52" rx="40" ry="22" fill="#f2bfa0" stroke="#d49674" stroke-width="2.5"/><ellipse cx="50" cy="48" rx="28" ry="14" fill="#ffe9d6"/><ellipse cx="50" cy="49" rx="19" ry="11" fill="#fff8ef"/><path d="M35,42 L31,31 L42,39 Z" fill="#fff8ef"/><path d="M58,39 L67,30 L64,43 Z" fill="#f5caa8"/><path d="M40,48 Q44,51 48,48 M52,48 Q56,51 60,48" fill="none" stroke="#5c4234" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="53" r="1.8" fill="#f095a8"/></svg>` }
+      ]
+    };
+
+    const WISHES = [
+      { id: "chocolate", name: "Chocolate", fullTitle: "Chocolate Surprise",
+        quote: "Finally! A gift I can personally approve of. Can I have one?",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect x="8" y="16" width="32" height="24" rx="5" fill="#9c5b43"/><rect x="8" y="14" width="32" height="9" rx="3" fill="#f2a7b8"/><rect x="21" y="14" width="6" height="26" fill="#fff3e0"/><circle cx="15" cy="29" r="3.6" fill="#6b3824"/><circle cx="33" cy="29" r="3.6" fill="#52291a"/><path d="M24,14 C16,6 10,12 18,16 Z" fill="#ffd9e2"/><path d="M24,14 C32,6 38,12 30,16 Z" fill="#ffd9e2"/><circle cx="24" cy="14" r="2.6" fill="#d97288"/></svg>` },
+      { id: "bouquet", name: "Bouquet", fullTitle: "A Little Bouquet",
+        quote: "Flowers! Please don't ask me to water them.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><polygon points="14,22 34,22 26,44 22,44" fill="#e6c39c"/><path d="M18,22 L20,14 M24,22 L24,11 M30,22 L28,14" stroke="#76a874" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="14" r="5" fill="#ff98ad"/><circle cx="24" cy="10" r="5.5" fill="#ffe07d"/><circle cx="31" cy="14" r="5" fill="#f4b3c2"/><path d="M18,30 L30,30" stroke="#e28ea2" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="30" r="2.5" fill="#f7c8d3"/></svg>` },
+      { id: "plushie", name: "Plushie", fullTitle: "A Cuddly Plushie",
+        quote: "I have competition. I don't like this.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="15" cy="14" r="6" fill="#c78e60"/><circle cx="33" cy="14" r="6" fill="#c78e60"/><circle cx="15" cy="14" r="3" fill="#f2d6be"/><circle cx="33" cy="14" r="3" fill="#f2d6be"/><ellipse cx="24" cy="36" rx="12" ry="9" fill="#c78e60"/><ellipse cx="24" cy="36" rx="6.5" ry="6" fill="#f5e3d0"/><circle cx="24" cy="22" r="11" fill="#d19a6d"/><ellipse cx="24" cy="24" rx="5" ry="3.8" fill="#f7e8d8"/><circle cx="19.5" cy="20" r="1.7" fill="#3b2618"/><circle cx="28.5" cy="20" r="1.7" fill="#3b2618"/><circle cx="24" cy="23" r="1.5" fill="#4f3320"/></svg>` },
+      { id: "book", name: "A Book", fullTitle: "A Book to Keep",
+        quote: "Reading time! I'll just sleep on the book.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect x="11" y="7" width="26" height="34" rx="4" fill="#8fb8a0"/><rect x="14" y="9" width="23" height="29" rx="2" fill="#a8cfba"/><rect x="14" y="34" width="22" height="5" fill="#fff8ec"/><path d="M27,9 L32,9 L32,26 L29.5,22 L27,26 Z" fill="#f08ea2"/><rect x="17" y="14" width="8" height="2" rx="1" fill="#fff8ec"/><rect x="17" y="19" width="6" height="2" rx="1" fill="#fff8ec"/></svg>` },
+      { id: "cafe", name: "Café Treat", fullTitle: "Café Treat",
+        quote: "One drink? Surely that means three desserts too.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><ellipse cx="23" cy="38" rx="15" ry="4" fill="#ecd9c5"/><path d="M12,18 L34,18 L31,34 C30,37 16,37 15,34 Z" fill="#fff8ee" stroke="#c9a88a" stroke-width="1.5"/><path d="M33,21 C40,21 40,30 32,30" fill="none" stroke="#fff8ee" stroke-width="3.6"/><ellipse cx="23" cy="18" rx="11" ry="3.5" fill="#9c6a48"/><path d="M23,20 C20,17 18,19 23,22 C28,19 26,17 23,20 Z" fill="#fff8ee"/><path d="M18,12 Q20,8 18,5 M26,12 Q28,8 26,5" fill="none" stroke="#d9c0a8" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: "letter", name: "Love Note", fullTitle: "A Handwritten Note",
+        quote: "I shall read it. I am very good at reading. Mostly.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><rect x="6" y="12" width="36" height="26" rx="4" fill="#fff7ea" stroke="#d6bc9d" stroke-width="1.8"/><path d="M7,14 L24,27 L41,14" fill="none" stroke="#e0c7a8" stroke-width="2" stroke-linejoin="round"/><path d="M24,24 C21,20 16,23 24,30 C32,23 27,20 24,24 Z" fill="#e87a90"/></svg>` },
+      { id: "playlist", name: "Playlist", fullTitle: "A Playlist Made for Her",
+        quote: "I expect at least one song about naps.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="16" fill="#2d3242"/><circle cx="24" cy="24" r="11" fill="none" stroke="#454c61" stroke-width="1.2"/><circle cx="24" cy="24" r="6.5" fill="#f2a7b8"/><circle cx="24" cy="24" r="2.2" fill="#fff9f2"/><path d="M32,12 L32,24 M32,12 L40,10 L40,22" fill="none" stroke="#ffcf54" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="24" r="2.8" fill="#ffcf54"/><circle cx="38" cy="22" r="2.8" fill="#ffcf54"/></svg>` },
+      { id: "movie", name: "Movie Night", fullTitle: "Movie or Game Evening",
+        quote: "I call dibs on the popcorn.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="17" cy="14" r="5" fill="#fff3c4"/><circle cx="24" cy="11" r="6" fill="#ffe699"/><circle cx="31" cy="14" r="5" fill="#fff3c4"/><circle cx="21" cy="16" r="4" fill="#fffaf0"/><circle cx="28" cy="16" r="4" fill="#fffaf0"/><polygon points="12,18 36,18 32,42 16,42" fill="#fff6eb"/><polygon points="16,18 21,18 20,42 17,42" fill="#e6737d"/><polygon points="27,18 32,18 31,42 28,42" fill="#e6737d"/><rect x="11" y="16" width="26" height="4" rx="2" fill="#d95c68"/></svg>` },
+      { id: "plant", name: "Green Friend", fullTitle: "A Little Green Friend",
+        quote: "Another plant? Excellent. Our room is becoming a jungle.",
+        svg: `<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M14,26 L34,26 L30,42 L18,42 Z" fill="#d98c6e"/><rect x="12" y="23" width="24" height="5" rx="2.5" fill="#e8a487"/><ellipse cx="24" cy="18" rx="11" ry="6" fill="#82ba82"/><ellipse cx="18" cy="14" rx="7" ry="4" fill="#9cd198" transform="rotate(-24 18 14)"/><ellipse cx="30" cy="14" rx="7" ry="4" fill="#9cd198" transform="rotate(24 30 14)"/><ellipse cx="24" cy="11" rx="5" ry="4" fill="#b4e0ae"/></svg>` }
+    ];
+
+    /* 24 Ambient Drifting Warm Bokeh Orbs */
+    (function seedBokeh() {
+      const layer = document.getElementById("bokeh-layer");
+      for (let i = 0; i < 24; i++) {
+        const orb = document.createElement("div");
+        orb.className = "bokeh-orb";
+        const sz = 8 + Math.random() * 18;
+        orb.style.width = sz + "px";
+        orb.style.height = sz + "px";
+        orb.style.left = (Math.random() * 96) + "%";
+        orb.style.top = (Math.random() * 88) + "%";
+        orb.style.setProperty("--bdur", (5.5 + Math.random() * 5) + "s");
+        orb.style.setProperty("--bdx", ((Math.random() - 0.5) * 26) + "px");
+        orb.style.setProperty("--bdy", (-14 - Math.random() * 24) + "px");
+        orb.style.setProperty("--bop", (0.25 + Math.random() * 0.42).toFixed(2));
+        layer.appendChild(orb);
+      }
+    })();
+
+    /* ========================================================================
+       SHARED PHOTO-ACCURATE PLUSH "PENGU" RENDERER
+       Matches the cuddly black-and-white plush penguin with twin-arch face
+       mask, happy stitched curved smile eyes (^ ^), prominent plump bright-
+       orange upper/lower plush beak, black outer / white inner plush flippers,
+       and soft rounded bright-orange plush feet!
+       ======================================================================== */
+    function drawPuffPenguin(ctx, w, h, opts = {}) {
+      const cx = opts.cx ?? w / 2;
+      const cy = opts.cy ?? h / 2;
+      const sc = opts.scale ?? 1;
+      const pose = opts.pose ?? "idle";
+      const timeSec = opts.time ?? 0;
+      const blinkVal = opts.blink ?? 0;
+      const walking = Boolean(opts.walking);
+      const walkPhase = opts.walkPhase ?? 0;
+
+      // Deterministic pseudo-random helper so plush micro-fuzz never flickers
+      const rand = (n) => {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      };
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Gentle breathing / adorable plush waddle bounce during walk
+      const waddleRot = walking ? Math.sin(walkPhase) * 0.11 : 0;
+      const walkBounce = walking ? Math.abs(Math.sin(walkPhase)) * -8 : 0;
+      const bx = 1 + Math.sin(timeSec * 2.5) * 0.015;
+      const by = 1 - Math.sin(timeSec * 2.5) * 0.015;
+      ctx.translate(0, walkBounce);
+      ctx.rotate(waddleRot);
+      ctx.scale(sc * bx, sc * by);
+
+      // Soft ground contact shadow
+      const sg = ctx.createRadialGradient(0, 100, 10, 0, 100, 76);
+      sg.addColorStop(0, "rgba(48, 32, 24, 0.28)");
+      sg.addColorStop(1, "rgba(48, 32, 24, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.ellipse(0, 100, 74, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // TWO PROMINENT PLUMP BRIGHT-ORANGE PLUSH FEET (like the photo!)
+      const leftLift = walking ? Math.max(0, Math.sin(walkPhase)) * 12 : 0;
+      const rightLift = walking
+        ? Math.max(0, -Math.sin(walkPhase)) * 12
+        : (pose === "happy" || pose === "pop") ? Math.max(0, Math.sin(timeSec * 7.5)) * 9 : 0;
+      const leftTilt = walking ? Math.sin(walkPhase) * 0.22 : -0.11;
+      const rightTilt = walking ? -Math.sin(walkPhase) * 0.22 : 0.11;
+
+      [
+        { x: -24, lift: leftLift, rot: leftTilt },
+        { x: 24, lift: rightLift, rot: rightTilt }
+      ].forEach((ft, idx) => {
+        ctx.save();
+        ctx.translate(ft.x, 86 - ft.lift);
+        ctx.rotate(ft.rot);
+        const dir = idx === 0 ? -1 : 1;
+        // Plush paddle-cushion shape matching the stuffed penguin's orange feet
+        const footGrad = ctx.createRadialGradient(-4 * dir, -5, 4, 0, 2, 28);
+        footGrad.addColorStop(0, "#ff8b3d");
+        footGrad.addColorStop(0.55, "#ff5b0a");
+        footGrad.addColorStop(1, "#e04000");
+        ctx.fillStyle = footGrad;
+        ctx.beginPath();
+        ctx.moveTo(-12, -12);
+        ctx.quadraticCurveTo(0, -14, 12, -12);
+        ctx.quadraticCurveTo(21, -2, 21, 9);
+        ctx.quadraticCurveTo(18, 16, 0, 17);
+        ctx.quadraticCurveTo(-18, 16, -21, 9);
+        ctx.quadraticCurveTo(-21, -2, -12, -12);
+        ctx.closePath();
+        ctx.fill();
+        // Soft sunlit fleece fuzz highlight across each foot
+        ctx.fillStyle = "rgba(255, 198, 145, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(-2 * dir, -2, 11, 5.5, dir * 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle stitched rim & short-pile orange fuzz texture
+        ctx.strokeStyle = "rgba(184, 52, 0, 0.28)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // TWO SOFT BLACK-AND-WHITE PLUSH FLIPPERS (clean ellipse: upper half black, lower half white)
+      const armWave = (pose === "happy" || pose === "pop")
+        ? -0.58 + Math.sin(timeSec * 8.5) * 0.22
+        : walking
+          ? Math.sin(walkPhase) * 0.2
+          : Math.sin(timeSec * 2.4) * 0.045;
+      [-55, 55].forEach((ax, idx) => {
+        const dir = idx === 0 ? -1 : 1;
+        ctx.save();
+        ctx.translate(ax, 10);
+        ctx.rotate(dir === -1 ? 0.56 - armWave : -0.56 + armWave);
+
+        // Clip both color halves to a single smooth ellipse extending from the shoulder
+        ctx.beginPath();
+        ctx.ellipse(0, 20, 15, 34, 0, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+
+        // Lower (inner) half: creamy-white plush lining
+        ctx.fillStyle = "#f2ede5";
+        ctx.fillRect(-20, -20, 40, 80);
+
+        // Upper (outer) half: jet-black plush wing covering the exact top half of the ellipse
+        const wingGrad = ctx.createLinearGradient(dir * 16, 20, 0, 20);
+        wingGrad.addColorStop(0, "#2f333d");
+        wingGrad.addColorStop(0.55, "#15171c");
+        wingGrad.addColorStop(1, "#0f1014");
+        ctx.fillStyle = wingGrad;
+        ctx.fillRect(dir === -1 ? -20 : 0, -20, 20, 80);
+
+        ctx.restore();
+        ctx.restore();
+      });
+
+      // CHUBBY PEAR-SHAPED WHITE PLUSH BELLY (with thin black back trim peeking at sides)
+      ctx.fillStyle = "#16181e";
+      ctx.beginPath();
+      ctx.ellipse(0, 33, 60, 56, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bellyGrad = ctx.createRadialGradient(-8, 18, 12, 0, 36, 68);
+      bellyGrad.addColorStop(0, "#fdfbf7");
+      bellyGrad.addColorStop(0.62, "#f0ebe2");
+      bellyGrad.addColorStop(1, "#d9d2c7");
+      ctx.fillStyle = bellyGrad;
+      ctx.beginPath();
+      ctx.moveTo(-42, -4);
+      ctx.bezierCurveTo(-60, 22, -62, 66, -34, 80);
+      ctx.bezierCurveTo(-14, 88, 14, 88, 34, 80);
+      ctx.bezierCurveTo(62, 66, 60, 22, 42, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle plush dimple/crease contour where the head hugs the tummy
+      const chinShadow = ctx.createRadialGradient(0, -1, 10, 0, 5, 48);
+      chinShadow.addColorStop(0, "rgba(128, 114, 100, 0.24)");
+      chinShadow.addColorStop(1, "rgba(128, 114, 100, 0)");
+      ctx.fillStyle = chinShadow;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 44, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faint cuddly short-pile plush velvet shimmer on belly
+      for (let i = 0; i < 42; i++) {
+        const px = (rand(i + 11) - 0.5) * 86;
+        const py = 12 + rand(i + 23) * 62;
+        if (Math.hypot(px / 48, (py - 40) / 36) > 0.92) continue;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.45)" : "rgba(196,184,170,0.18)";
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8 + rand(i + 37) * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // SOFT ROUNDED BLACK PLUSH HEAD DOME (matching the iconic photo hood)
+      const headGrad = ctx.createRadialGradient(-8, -56, 8, 0, -28, 60);
+      headGrad.addColorStop(0, "#383c47");
+      headGrad.addColorStop(0.35, "#1b1d23");
+      headGrad.addColorStop(1, "#0f1116");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -28, 52, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle plush fuzzy micro-edge around black hood silhouette
+      ctx.fillStyle = "#181a20";
+      for (let i = 0; i < 36; i++) {
+        const a = -Math.PI * 1.06 + (i / 35) * Math.PI * 1.12;
+        const fx = Math.cos(a) * 51.2;
+        const fy = -28 + Math.sin(a) * 45.2;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.2 + rand(i + 59) * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ICONIC TWIN-ARCH CREAM-WHITE FACE MASK (M-shaped widow's peak in center!)
+      const maskGrad = ctx.createRadialGradient(0, -24, 6, 0, -14, 52);
+      maskGrad.addColorStop(0, "#ffffff");
+      maskGrad.addColorStop(0.68, "#f4efe8");
+      maskGrad.addColorStop(1, "#e2dbd0");
+      ctx.fillStyle = maskGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -34); // central widow's peak dip between eyes
+      ctx.bezierCurveTo(-12, -55, -42, -52, -43, -24);
+      ctx.bezierCurveTo(-44, 0, -22, 6, 0, 6);
+      ctx.bezierCurveTo(22, 6, 44, 0, 43, -24);
+      ctx.bezierCurveTo(42, -52, 12, -55, 0, -34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle blush tint only when extra happy
+      if (pose === "happy" || pose === "pop") {
+        [-30, 30].forEach((bxPos) => {
+          const bl = ctx.createRadialGradient(bxPos, -18, 2, bxPos, -18, 12);
+          bl.addColorStop(0, "rgba(255, 140, 165, 0.42)");
+          bl.addColorStop(1, "rgba(255, 140, 165, 0)");
+          ctx.fillStyle = bl;
+          ctx.beginPath();
+          ctx.ellipse(bxPos, -18, 12, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // HAPPY STITCHED CURVED EYES (^ ^ just like Pengu in the photo!)
+      [-26, 26].forEach((ex, idx) => {
+        const dir = idx === 0 ? -1 : 1;
+        const eyeY = -28;
+        if (pose === "shock") {
+          ctx.fillStyle = "#161920";
+          ctx.beginPath();
+          ctx.ellipse(ex, eyeY - 1, 5.5, 6.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 1.5, eyeY - 3, 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Cute stitched smiling arcs (gently squeeze-blink for soft liveliness)
+          const sq = (pose === "happy" ? 1.15 : 1) * (1 + blinkVal * 0.45);
+          ctx.save();
+          ctx.translate(ex, eyeY);
+          ctx.rotate(dir * 0.16);
+          ctx.strokeStyle = "#121419";
+          ctx.lineWidth = 4.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-8.5, 2.5);
+          ctx.quadraticCurveTo(0, -8.5 / sq + 1, 8.5, 2.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // BIG, PLUMP, PUFFY BRIGHT-ORANGE PLUSH BEAK (upper cushion over lower lip!)
+      // Subtle beak underside drop shadow onto white face
+      ctx.fillStyle = "rgba(110, 82, 66, 0.18)";
+      ctx.beginPath();
+      ctx.ellipse(0, -5, 23, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lower orange plush lip
+      const lowGrad = ctx.createRadialGradient(0, -9, 4, 0, -6, 22);
+      lowGrad.addColorStop(0, "#ff6818");
+      lowGrad.addColorStop(1, "#d93e00");
+      ctx.fillStyle = lowGrad;
+      ctx.beginPath();
+      ctx.moveTo(-18, -14);
+      ctx.quadraticCurveTo(-18, -1, 0, 0);
+      ctx.quadraticCurveTo(18, -1, 18, -14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Deep warm smile seam between upper and lower plush beak
+      ctx.strokeStyle = "#ab2c00";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-19, -15);
+      ctx.quadraticCurveTo(0, -9, 19, -15);
+      ctx.stroke();
+
+      // Upper puffy orange plush beak pillow
+      const upGrad = ctx.createRadialGradient(-4, -26, 4, 0, -20, 28);
+      upGrad.addColorStop(0, "#ff994f");
+      upGrad.addColorStop(0.5, "#ff6614");
+      upGrad.addColorStop(1, "#e64600");
+      ctx.fillStyle = upGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.bezierCurveTo(-16, -34, -27, -23, -24, -14);
+      ctx.bezierCurveTo(-16, -9, 16, -9, 24, -14);
+      ctx.bezierCurveTo(27, -23, 16, -34, 0, -34);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft orange fleece micro-fuzz stippling along beak for huggable plush texture
+      for (let i = 0; i < 20; i++) {
+        const bxP = (rand(i + 81) - 0.5) * 34;
+        const byP = -29 + rand(i + 97) * 14;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,212,168,0.34)" : "rgba(180,48,0,0.16)";
+        ctx.beginPath();
+        ctx.arc(bxP, byP, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Miniature cream-and-gold vintage Polaroid camera in "camera" pose
+      if (pose === "camera") {
+        ctx.save();
+        ctx.translate(-26, 22);
+        ctx.fillStyle = "#fff8ea";
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 52, 38, 8);
+        ctx.fill();
+        ctx.fillStyle = "#e6be6c";
+        ctx.fillRect(0, 21, 52, 9);
+        ctx.fillStyle = "#2b211a";
+        ctx.beginPath();
+        ctx.arc(26, 19, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#d9a646";
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.beginPath();
+        ctx.arc(22.5, 15.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e39aa8";
+        ctx.fillRect(36, 5, 10, 6);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const creatureCanvas = document.getElementById("creature-canvas");
+    const creatureCtx = creatureCanvas.getContext("2d");
+
+    function animateCreatureLoop(nowMs) {
+      const t = nowMs * 0.001;
+      if (nowMs >= state.nextBlinkAt) {
+        state.blinkStart = nowMs;
+        state.nextBlinkAt = nowMs + 2800 + Math.random() * 2400;
+      }
+      const be = nowMs - state.blinkStart;
+      state.blinkVal = be < 150 ? Math.sin((be / 150) * Math.PI) : 0;
+
+      creatureCtx.clearRect(0, 0, 360, 360);
+      drawPuffPenguin(creatureCtx, 360, 360, {
+        cx: 180,
+        cy: 178,
+        scale: 1.38,
+        pose: state.pose,
+        time: t,
+        blink: state.blinkVal,
+        walking: state.walking,
+        walkPhase: state.walkPhase
+      });
+      requestAnimationFrame(animateCreatureLoop);
+    }
+    requestAnimationFrame(animateCreatureLoop);
+
+    /* ========================================================================
+       COZY WEB AUDIO API SYNTHESIZER
+       ======================================================================== */
+    const Sound = {
+      ctx: null, muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        try { if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); } catch (_) {}
+      },
+      toggle() {
+        this.muted = !this.muted;
+        if (this.muted) {
+          try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        document.getElementById("snd-on").style.display = this.muted ? "none" : "block";
+        document.getElementById("snd-off").style.display = this.muted ? "block" : "none";
+      },
+      saySia() {
+        if (this.muted) return;
+        try {
+          if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(CONFIG.name);
+            utter.lang = "en-US";
+            utter.rate = 0.94;
+            utter.pitch = 1.48;
+            utter.volume = 1;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const preferred = voices.find((v) =>
+              /en/i.test(v.lang) && /(samantha|zira|karen|moira|tessa|victoria|aria|jenny|female|google uk english female|google us english)/i.test(v.name)
+            ) || voices.find((v) => /en/i.test(v.lang));
+            if (preferred) utter.voice = preferred;
+            window.speechSynthesis.speak(utter);
+            return;
+          }
+        } catch (_) {}
+        // Gentle two-note fallback chime if Speech Synthesis is unavailable
+        this.clack(640);
+        setTimeout(() => this.clack(520), 130);
+      },
+      tick(loud = false) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(loud ? 680 : 540, t);
+        o.frequency.exponentialRampToValueAtTime(220, t + 0.03);
+        g.gain.setValueAtTime(loud ? 0.06 : 0.018, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.04);
+      },
+      pop() {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(240, t);
+        o.frequency.exponentialRampToValueAtTime(760, t + 0.14);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.2);
+      },
+      clack(pitch = 480) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(pitch, t);
+        o.frequency.exponentialRampToValueAtTime(pitch * 1.45, t + 0.12);
+        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.3);
+      },
+      chime(notes = [523, 659, 784, 1046]) {
+        if (this.muted || !this.ctx) return;
+        notes.forEach((f, i) => {
+          const t = this.ctx.currentTime + i * 0.08;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.08, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.68);
+        });
+      },
+      shutter() {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const size = Math.floor(this.ctx.sampleRate * 0.09);
+        const buf = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        src.connect(g); g.connect(this.ctx.destination); src.start(t);
+      },
+      bird() {
+        if (this.muted || !this.ctx) return;
+        [0, 0.14].forEach((delay) => {
+          const t = this.ctx.currentTime + delay;
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(1400, t);
+          o.frequency.exponentialRampToValueAtTime(2150, t + 0.07);
+          g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.1);
+        });
+      },
+      knock() {
+        // 3 warm cozy glass/wood taps on the window (knock-knock... knock!)
+        if (this.muted || !this.ctx) return;
+        [0, 0.21, 0.43].forEach((offset, i) => {
+          const t = this.ctx.currentTime + offset;
+          // Muffled resonant wood/pane body
+          const body = this.ctx.createOscillator(), bg = this.ctx.createGain();
+          body.type = "triangle";
+          body.frequency.setValueAtTime(i === 2 ? 320 : 280, t);
+          body.frequency.exponentialRampToValueAtTime(110, t + 0.08);
+          bg.gain.setValueAtTime(0.16, t);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+          body.connect(bg); bg.connect(this.ctx.destination);
+          body.start(t); body.stop(t + 0.1);
+          // Subtle crisp glass tap transient
+          const tap = this.ctx.createOscillator(), tg = this.ctx.createGain();
+          tap.type = "sine";
+          tap.frequency.setValueAtTime(1450 + i * 70, t);
+          tap.frequency.exponentialRampToValueAtTime(620, t + 0.025);
+          tg.gain.setValueAtTime(0.05, t);
+          tg.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+          tap.connect(tg); tg.connect(this.ctx.destination);
+          tap.start(t); tap.stop(t + 0.035);
+        });
+      },
+      footstep() {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(190 + Math.random() * 45, t);
+        o.frequency.exponentialRampToValueAtTime(75, t + 0.045);
+        g.gain.setValueAtTime(0.055, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + 0.055);
+      }
+    };
+    function clearWalkTimers() {
+      if (state.walkRaf) { cancelAnimationFrame(state.walkRaf); state.walkRaf = null; }
+      state.walkTimers.forEach((id) => clearTimeout(id));
+      state.walkTimers = [];
+      state.walking = false;
+      state.walkPhase = 0;
+    }
+
+    function triggerWindowKnockFx() {
+      const fx = document.getElementById("window-knock-fx");
+      if (!fx) return;
+      fx.innerHTML = "";
+      [0, 210, 430].forEach((delay) => {
+        const tid = setTimeout(() => {
+          const ring = document.createElement("div");
+          ring.className = "knock-ripple";
+          fx.appendChild(ring);
+          setTimeout(() => ring.remove(), 700);
+        }, delay);
+        state.walkTimers.push(tid);
+      });
+      const lbl = document.createElement("div");
+      lbl.className = "knock-label";
+      lbl.textContent = "*knock* *knock*";
+      fx.appendChild(lbl);
+      const wz = document.getElementById("window-click-zone");
+      wz.classList.remove("window-shiver");
+      void wz.offsetWidth;
+      wz.classList.add("window-shiver");
+      // Little winter bird briefly hops onto the sill and chirps
+      const bird = document.getElementById("winter-bird");
+      bird.classList.add("visit", "chirp");
+      const bt = setTimeout(() => { bird.classList.remove("visit", "chirp"); }, 1800);
+      state.walkTimers.push(bt);
+    }
+
+    function enterAct4() {
+      clearWalkTimers();
+      state.act = 4;
+      document.getElementById("act-pill").textContent = "A knock at the window...";
+      dockEl.innerHTML = `<div style="text-align:center; font-size:0.88rem; color:#8b6447; font-weight:600;">
+        Someone's knocking at the window...
+      </div>`;
+
+      // 1. Play realistic 3-tap window knock sound + visual ripples + winter bird
+      Sound.knock();
+      triggerWindowKnockFx();
+
+      // 2. Creature reacts in surprise
+      setPose("shock");
+      hopCreature();
+      say("Wait... was that a knock at the window?!");
+
+      // 3. After 550ms, walk smoothly step-by-step across the oak floor to the window (~2.1s)
+      const startWalkId = setTimeout(() => {
+        state.walking = true;
+        setPose("idle");
+        const startLeft = 37, endLeft = 26;
+        const startBottom = 7.5, endBottom = 38;
+        const startScale = 1.0, endScale = 0.68;
+        const duration = 2100;
+        const walkStart = performance.now();
+        let lastStepCount = -1;
+
+        // Disable CSS transition during manual rAF walk so every step is crisp
+        creatureWrap.style.transition = "none";
+        creatureWrap.classList.remove("beside-basket", "on-rug");
+
+        function stepWalk(nowMs) {
+          if (!state.walking) return;
+          const p = Math.min(1, (nowMs - walkStart) / duration);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+          const curL = startLeft + (endLeft - startLeft) * ease;
+          const curB = startBottom + (endBottom - startBottom) * ease;
+          const curS = startScale + (endScale - startScale) * ease;
+
+          creatureWrap.style.left = `${curL}%`;
+          creatureWrap.style.bottom = `${curB}%`;
+          creatureWrap.style.transform = `scale(${curS})`;
+
+          state.walkPhase = (nowMs - walkStart) * 0.014;
+          const stepCount = Math.floor(state.walkPhase / Math.PI);
+          if (stepCount > lastStepCount && p < 0.96) {
+            lastStepCount = stepCount;
+            Sound.footstep();
+            // Tiny faint dust puff behind the stepping feet
+            spawnFxSparkles(curL / 100, 1 - (curB / 100) + 0.02, 3, "#e8d2b8");
+          }
+
+          if (p < 1) {
+            state.walkRaf = requestAnimationFrame(stepWalk);
+          } else {
+            state.walking = false;
+            creatureWrap.style.transition = "";
+            creatureWrap.classList.add("on-sill");
+            startMidnightCountdown();
+          }
+        }
+        state.walkRaf = requestAnimationFrame(stepWalk);
+      }, 550);
+      state.walkTimers.push(startWalkId);
+    }
+
+    function startMidnightCountdown() {
+      document.getElementById("act-pill").textContent = "11:59 PM";
+      setClockHands("1159");
+      state.goldenSnow = true;
+      document.getElementById("room-dimmer").className = "midnight";
+      document.getElementById("lamp-glow-pool").classList.add("bright");
+      setPose("shock");
+      say("WAIT... IS IT ALREADY TIME?!");
+      dockEl.innerHTML = `<div style="text-align:center; font-size:0.88rem; color:#8b6447; font-weight:600;">
+        Midnight countdown beginning...
+      </div>`;
+      const hideDockId = setTimeout(() => dockEl.classList.add("hidden"), 450);
+      state.walkTimers.push(hideDockId);
+
+      const layer = document.getElementById("floating-wishes-layer");
+      layer.innerHTML = "";
+      state.wishes.forEach((wid, idx) => {
+        const w = WISHES.find((x) => x.id === wid);
+        const orb = document.createElement("div");
+        orb.className = "floating-orb";
+        orb.style.left = `${22 + idx * 28}%`; orb.style.top = `${32 + (idx % 2) * 14}%`;
+        orb.style.setProperty("--dur", `${3.2 + idx * 0.6}s`);
+        orb.innerHTML = `<div style="width:28px;height:28px;">${w.svg}</div>`;
+        layer.appendChild(orb);
+      });
+
+      // Dynamically target exact center of the LEFT-WALL ARCHED WINDOW
+      const rr = roomWrap.getBoundingClientRect();
+      const wr = document.getElementById("window-click-zone").getBoundingClientRect();
+      const ox = (wr.left - rr.left) + wr.width / 2;
+      const oy = (wr.top - rr.top) + wr.height / 2;
+      roomWrap.style.transformOrigin = `${ox}px ${oy}px`;
+
+      const cd = document.getElementById("countdown-overlay");
+      cd.classList.add("show");
+      const scales = [1.52, 2.35, 3.8];
+      [3, 2, 1].forEach((num, i) => {
+        const tid = setTimeout(() => {
+          Sound.tick(true);
+          if (i === 0) bubbleEl.classList.remove("show");
+          roomWrap.style.transform = `scale(${scales[i]})`;
+          cd.innerHTML = `<div class="countdown-num">${num}</div>`;
+        }, 850 + i * 950);
+        state.walkTimers.push(tid);
+      });
+
+      const finId = setTimeout(() => {
+        cd.classList.remove("show");
+        setClockHands("1200");
+        document.getElementById("act-pill").textContent = `Welcome ${CONFIG.year}!`;
+
+        resizeFinaleCanvas();
+        state.finaleActive = true;
+        fStartMs = performance.now();
+        nextAutoBurst = fStartMs + 400;
+        document.getElementById("finale-sky-overlay").classList.add("show");
+        document.getElementById("ny-banner").classList.add("show");
+        document.getElementById("finale-pic-cta-wrap").classList.add("show");
+
+        Sound.pop();
+        Sound.chime([523, 659, 784, 1046, 1318]);
+        spawnRealisticBurst(0.28, 0.28);
+        spawnRealisticBurst(0.72, 0.25);
+        requestAnimationFrame(drawFinaleSky);
+      }, 3750);
+      state.walkTimers.push(finId);
+    }
+
+    (function drawPaperGrain() {
+      const c = document.getElementById("paper-grain");
+      c.width = 220; c.height = 220;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(220, 220);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = 232 + Math.random() * 23;
+        img.data[i] = v; img.data[i + 1] = v - 6; img.data[i + 2] = v - 14; img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    })();
+
+    const skyCanvas = document.getElementById("sky-canvas");
+    const skyCtx = skyCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let skyW = 480, skyH = 510, fxW = 480, fxH = 510;
+
+    const snowflakes = Array.from({ length: 42 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2,
+      vy: 0.0018 + Math.random() * 0.0024, vx: (Math.random() - 0.5) * 0.0008
+    }));
+    const skyBursts = [];
+    const fxParticles = [];
+    const FW_COLORS = ["#ffadc6", "#ffe484", "#96eadc", "#cfb8ff", "#ffc299"];
+
+    function spawnSkyBurst(nx, ny) {
+      const col = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+      for (let i = 0; i < 20; i++) {
+        const a = (Math.PI * 2 * i) / 20;
+        const spd = 1.4 + Math.random() * 2.6;
+        skyBursts.push({ x: nx * skyW, y: ny * skyH, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1, col });
+      }
+    }
+
+    function spawnFxSparkles(xPct, yPct, count = 18, color = "#ffe28a") {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 1.8 + Math.random() * 4.5;
+        fxParticles.push({
+          x: xPct * fxW, y: yPct * fxH,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2,
+          life: 1, r: 3 + Math.random() * 4,
+          col: i % 2 === 0 ? color : FW_COLORS[i % FW_COLORS.length]
+        });
+      }
+    }
+
+    function resizeCanvases() {
+      const rr = document.getElementById("room-wrap").getBoundingClientRect();
+      if (rr.width > 0) {
+        skyW = skyCanvas.width = Math.floor(rr.width * 2);
+        skyH = skyCanvas.height = Math.floor(rr.height * 2);
+        fxW = fxCanvas.width = Math.floor(rr.width * 2);
+        fxH = fxCanvas.height = Math.floor(rr.height * 2);
+      }
+    }
+
+    function drawSkyLoop() {
+      const g = skyCtx.createLinearGradient(0, 0, 0, skyH);
+      g.addColorStop(0, "#0b1433");
+      g.addColorStop(0.55, "#1b2c5c");
+      g.addColorStop(1, "#34467d");
+      skyCtx.fillStyle = g;
+      skyCtx.fillRect(0, 0, skyW, skyH);
+
+      // Crescent moon visible through left-wall window cutout
+      skyCtx.fillStyle = "#fff1be";
+      skyCtx.beginPath(); skyCtx.arc(skyW * 0.25, skyH * 0.26, skyW * 0.036, 0, Math.PI * 2); skyCtx.fill();
+      skyCtx.fillStyle = "#162652";
+      skyCtx.beginPath(); skyCtx.arc(skyW * 0.265, skyH * 0.25, skyW * 0.032, 0, Math.PI * 2); skyCtx.fill();
+
+      // Pine silhouettes & distant glowing rooftops
+      skyCtx.fillStyle = "#121f42";
+      skyCtx.fillRect(0, skyH * 0.44, skyW * 0.5, skyH * 0.14);
+      for (let i = 0; i < 6; i++) {
+        const tx = skyW * (0.07 + i * 0.055), by = skyH * 0.49;
+        skyCtx.beginPath(); skyCtx.moveTo(tx, by - 46); skyCtx.lineTo(tx - 16, by); skyCtx.lineTo(tx + 16, by); skyCtx.closePath(); skyCtx.fill();
+      }
+      skyCtx.fillStyle = "#ffe6a0";
+      skyCtx.fillRect(skyW * 0.14, skyH * 0.43, 8, 10);
+      skyCtx.fillRect(skyW * 0.24, skyH * 0.44, 7, 9);
+
+      // Falling snow / golden sparkles
+      snowflakes.forEach((f) => {
+        f.y += f.vy; f.x += f.vx;
+        if (f.y > 0.65) { f.y = 0.08; f.x = Math.random() * 0.45; }
+        skyCtx.fillStyle = state.goldenSnow ? "rgba(255, 228, 138, 0.92)" : "rgba(255, 255, 255, 0.85)";
+        skyCtx.beginPath();
+        skyCtx.arc(f.x * skyW, f.y * skyH, f.r * (state.goldenSnow ? 2.4 : 2), 0, Math.PI * 2);
+        skyCtx.fill();
+      });
+
+      for (let i = skyBursts.length - 1; i >= 0; i--) {
+        const b = skyBursts[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.04; b.life -= 0.02;
+        if (b.life <= 0) { skyBursts.splice(i, 1); continue; }
+        skyCtx.globalAlpha = b.life; skyCtx.fillStyle = b.col;
+        skyCtx.beginPath(); skyCtx.arc(b.x, b.y, 4 * b.life, 0, Math.PI * 2); skyCtx.fill();
+      }
+      skyCtx.globalAlpha = 1;
+
+      // Indoor FX particles
+      fxCtx.clearRect(0, 0, fxW, fxH);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 0.022;
+        if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+        fxCtx.globalAlpha = p.life; fxCtx.fillStyle = p.col;
+        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      requestAnimationFrame(drawSkyLoop);
+    }
+
+    /* ========================================================================
+       FULL-STAGE REALISTIC GOLDEN SPARKLER FIREWORKS "2027" FINALE
+       ======================================================================== */
+    const finaleCanvas = document.getElementById("finale-sky-canvas");
+    const finaleCtx = finaleCanvas.getContext("2d");
+    const finaleBgCanvas = document.createElement("canvas");
+    const finaleBgCtx = finaleBgCanvas.getContext("2d");
+    let fW = 420, fH = 760, fStartMs = 0, nextAutoBurst = 0;
+
+    // Animated scene metadata generated alongside the cached storybook background
+    let finaleLightBulbs = [];
+    let finaleChimneys = [];
+    let finaleWindowGlows = [];
+    let finaleSmokePuffs = [];
+    let finaleMoonPos = { x: 0, y: 0, r: 40 };
+
+    const finaleStars = Array.from({ length: 220 }, () => ({
+      x: Math.random(), y: Math.random() * 0.62,
+      r: 0.6 + Math.random() * 1.7, tw: Math.random() * 6.28,
+      tint: Math.random() < 0.25 ? "rgba(255, 224, 180," : (Math.random() < 0.45 ? "rgba(242, 210, 255," : "rgba(255, 250, 236,"),
+      sparkle: Math.random() < 0.14
+    }));
+    const finaleSnow = Array.from({ length: 78 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: 1.0 + Math.random() * 2.4,
+      vy: 0.0005 + Math.random() * 0.0011,
+      vx: (Math.random() - 0.5) * 0.00045,
+      sway: Math.random() * 6.28,
+      warm: Math.random() < 0.28
+    }));
+    const finaleBursts = [], launchStreaks = [], sparklerEmbers = [];
+
+    // Deterministic seeded PRNG so watercolor foliage, clouds & stones never flicker
+    function makeFinaleRand(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function paintRadialGlow(ctx, x, y, r, innerCol, midCol, outerCol = "rgba(0,0,0,0)") {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, innerCol);
+      if (midCol) g.addColorStop(0.45, midCol);
+      g.addColorStop(1, outerCol);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawWatercolorTree(ctx, x, y, h, palette, rand) {
+      ctx.save();
+      // Delicate snow-kissed trunk & branching twigs
+      ctx.strokeStyle = palette.trunk || "#614862";
+      ctx.lineWidth = Math.max(1.5, h * 0.048);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + (rand() - 0.5) * h * 0.08, y - h * 0.3, x, y - h * 0.55);
+      ctx.stroke();
+
+      // Secondary airy branches tucked inside the fluffy canopy
+      ctx.lineWidth = Math.max(1, h * 0.025);
+      for (let b = 0; b < 3; b++) {
+        const dir = b === 0 ? -1 : (b === 1 ? 1 : (rand() - 0.5));
+        ctx.beginPath();
+        ctx.moveTo(x, y - h * (0.28 + b * 0.08));
+        ctx.lineTo(x + dir * h * (0.16 + rand() * 0.08), y - h * (0.48 + b * 0.08));
+        ctx.stroke();
+      }
+
+      // Layered fluffy watercolor crown puffs
+      const cx = x, cy = y - h * 0.62;
+      const puffCount = 11;
+      for (let i = 0; i < puffCount; i++) {
+        const ang = (i / puffCount) * Math.PI * 2 + (rand() - 0.5) * 0.4;
+        const dist = (0.14 + rand() * 0.19) * h;
+        const px = cx + Math.cos(ang) * dist * 1.15;
+        const py = cy + Math.sin(ang) * dist * 0.85;
+        const pr = h * (0.18 + rand() * 0.13);
+        const col = palette.layers[i % palette.layers.length];
+        const pg = ctx.createRadialGradient(px - pr * 0.25, py - pr * 0.25, pr * 0.1, px, py, pr);
+        pg.addColorStop(0, palette.hi);
+        pg.addColorStop(0.55, col);
+        pg.addColorStop(1, palette.edge);
+        ctx.fillStyle = pg;
+        ctx.globalAlpha = 0.86;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Soft crown glow center
+      ctx.globalAlpha = 0.62;
+      paintRadialGlow(ctx, cx - h * 0.06, cy - h * 0.12, h * 0.34, palette.hi, palette.layers[0], "rgba(255,255,255,0)");
+
+      // Tiny sparkling frosted watercolor snow flecks across the foliage
+      ctx.globalAlpha = 0.88;
+      for (let s = 0; s < 22; s++) {
+        const sx = cx + (rand() - 0.5) * h * 0.68;
+        const sy = cy + (rand() - 0.5) * h * 0.58;
+        if (Math.hypot((sx - cx) / (h * 0.38), (sy - cy) / (h * 0.34)) > 1.0) continue;
+        ctx.fillStyle = s % 4 === 0 ? "#fff4c8" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(0.7, h * (0.011 + rand() * 0.013)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawGlowingWindow(ctx, x, y, w, h, arched, u) {
+      ctx.save();
+      // Warm amber radiance halo onto snowy wall/sill
+      paintRadialGlow(ctx, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 1.35, "rgba(255, 224, 132, 0.36)", "rgba(255, 174, 88, 0.11)");
+      const wg = ctx.createLinearGradient(x, y, x, y + h);
+      wg.addColorStop(0, "#fff8cf");
+      wg.addColorStop(0.55, "#ffd472");
+      wg.addColorStop(1, "#f29d4b");
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      if (arched) {
+        ctx.arc(x + w * 0.5, y + w * 0.5, w * 0.5, Math.PI, 0);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x, y + h);
+      } else {
+        ctx.roundRect(x, y, w, h, Math.max(2, u * 0.008));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Cozy timber frame & panes
+      ctx.strokeStyle = "#6c4333";
+      ctx.lineWidth = Math.max(1.4, u * 0.005);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.1, u * 0.0038);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5, y); ctx.lineTo(x + w * 0.5, y + h);
+      ctx.moveTo(x, y + h * 0.54); ctx.lineTo(x + w, y + h * 0.54);
+      ctx.stroke();
+
+      // Pillowy little snow puff resting on windowsill
+      ctx.fillStyle = "#fff6fb";
+      ctx.beginPath();
+      ctx.roundRect(x - w * 0.12, y + h - h * 0.06, w * 1.24, Math.max(4, h * 0.2), h * 0.1);
+      ctx.fill();
+      ctx.restore();
+
+      finaleWindowGlows.push({ x: x + w * 0.5, y: y + h * 0.5, r: Math.max(w, h) * 1.1, ph: x * 0.05 });
+    }
+
+    function drawMiniFestivePine(ctx, x, y, h, u, rand) {
+      ctx.save();
+      const tiers = [
+        { w: h * 0.68, top: 0.42, bot: 1.0 },
+        { w: h * 0.54, top: 0.2, bot: 0.68 },
+        { w: h * 0.36, top: 0.0, bot: 0.42 }
+      ];
+      tiers.forEach((t) => {
+        ctx.fillStyle = "#3e7868";
+        ctx.beginPath();
+        ctx.moveTo(x, y - h + t.top * h);
+        ctx.quadraticCurveTo(x - t.w * 0.3, y - h + t.bot * h * 0.85, x - t.w * 0.5, y - h + t.bot * h);
+        ctx.quadraticCurveTo(x, y - h + t.bot * h + h * 0.07, x + t.w * 0.5, y - h + t.bot * h);
+        ctx.quadraticCurveTo(x + t.w * 0.3, y - h + t.bot * h * 0.85, x, y - h + t.top * h);
+        ctx.fill();
+
+        // Frosted snow tip highlight
+        ctx.fillStyle = "rgba(245, 248, 255, 0.72)";
+        ctx.beginPath();
+        ctx.moveTo(x, y - h + t.top * h);
+        ctx.lineTo(x - t.w * 0.24, y - h + (t.top + 0.13) * h);
+        ctx.quadraticCurveTo(x, y - h + (t.top + 0.18) * h, x + t.w * 0.24, y - h + (t.top + 0.13) * h);
+        ctx.closePath();
+        ctx.fill();
+      });
+      // Cute pastel fairy dots on the pine
+      const dotCols = ["#ffe284", "#ff9fb8", "#9ee6e0", "#ffd0a0"];
+      for (let i = 0; i < 8; i++) {
+        const dy = y - h * (0.18 + rand() * 0.62);
+        const maxW = h * 0.24 * (1 - (y - dy) / h);
+        const dx = x + (rand() - 0.5) * maxW * 1.9;
+        paintRadialGlow(ctx, dx, dy, Math.max(4, u * 0.015), dotCols[i % dotCols.length], "rgba(255,220,160,0.2)");
+      }
+      ctx.restore();
+    }
+
+    function drawPastelHillCottage(ctx, x, y, w, h, roofCol, u) {
+      ctx.save();
+      // Cute pastel watercolor body
+      const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+      bg.addColorStop(0, "#f5d4db");
+      bg.addColorStop(1, "#c79db8");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, u * 0.008);
+      ctx.fill();
+
+      // Steep snow-dusted pastel roof
+      ctx.fillStyle = roofCol || "#dfe8fb";
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.16, y + h * 0.08);
+      ctx.lineTo(x + w * 0.5, y - h * 0.56);
+      ctx.lineTo(x + w * 1.16, y + h * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fff8fc";
+      ctx.lineWidth = Math.max(2, u * 0.008);
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      // Tiny glowing golden cottage windows
+      drawGlowingWindow(ctx, x + w * 0.18, y + h * 0.3, w * 0.24, h * 0.32, false, u * 0.55);
+      drawGlowingWindow(ctx, x + w * 0.58, y + h * 0.3, w * 0.24, h * 0.32, false, u * 0.55);
+      if (w > u * 0.11) {
+        drawGlowingWindow(ctx, x + w * 0.39, y - h * 0.18, w * 0.22, h * 0.24, true, u * 0.45);
+      }
+      ctx.restore();
+    }
+
+    function drawStorybookTimberCottage(ctx, o, u, rand) {
+      const { x, y, w, h, side, hasChimney, hasBalcony, hasPine } = o;
+      ctx.save();
+
+      // Stone chimney behind gable roof
+      if (hasChimney) {
+        const chW = w * 0.16, chH = h * 0.44;
+        const chX = side === "right" ? x + w * 0.64 : x + w * 0.18;
+        const chY = y - h * 0.64;
+        ctx.fillStyle = "#7c6b86";
+        ctx.beginPath(); ctx.roundRect(chX, chY, chW, chH, 4); ctx.fill();
+        ctx.fillStyle = "#fff4fb";
+        ctx.beginPath(); ctx.ellipse(chX + chW * 0.5, chY + 2, chW * 0.65, chW * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+        finaleChimneys.push({ x: chX + chW * 0.5, y: chY - 4, size: chW * 0.7 });
+      }
+
+      // Shadow onto snow below house
+      ctx.fillStyle = "rgba(48, 42, 86, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.5, y + h + u * 0.015, w * 0.56, u * 0.032, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm cream-peach storybook plaster wall facade
+      const wg = ctx.createLinearGradient(x, y, x + w, y + h);
+      wg.addColorStop(0, "#fff2e5");
+      wg.addColorStop(0.55, "#f0d3c2");
+      wg.addColorStop(1, "#cfa69c");
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + h * 0.06);
+      ctx.lineTo(x + w * 0.5, y - h * 0.56);
+      ctx.lineTo(x + w, y + h * 0.06);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cozy chocolate-timber cross beams (half-timbered Bavarian charm!)
+      ctx.strokeStyle = "#7e503d";
+      ctx.lineWidth = Math.max(2.6, u * 0.011);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.04, y + h * 0.44); ctx.lineTo(x + w * 0.96, y + h * 0.44);
+      ctx.moveTo(x + w * 0.14, y + h * 0.05); ctx.lineTo(x + w * 0.86, y + h * 0.05);
+      ctx.moveTo(x + w * 0.05, y + h * 0.08); ctx.lineTo(x + w * 0.05, y + h * 0.99);
+      ctx.moveTo(x + w * 0.95, y + h * 0.08); ctx.lineTo(x + w * 0.95, y + h * 0.99);
+      ctx.moveTo(x + w * 0.5, y - h * 0.52); ctx.lineTo(x + w * 0.5, y + h * 0.05);
+      ctx.moveTo(x + w * 0.18, y + h * 0.05); ctx.lineTo(x + w * 0.42, y - h * 0.34);
+      ctx.moveTo(x + w * 0.82, y + h * 0.05); ctx.lineTo(x + w * 0.58, y - h * 0.34);
+      ctx.stroke();
+
+      // Thick, dreamy marshmallow snow blanket drooping over the gable roof!
+      const roofGrad = ctx.createLinearGradient(x, y - h * 0.68, x + w, y + h * 0.16);
+      roofGrad.addColorStop(0, "#fff8fc");
+      roofGrad.addColorStop(0.45, "#e7e8ff");
+      roofGrad.addColorStop(1, "#b4bce8");
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.18, y + h * 0.12);
+      ctx.quadraticCurveTo(x - w * 0.22, y - h * 0.06, x + w * 0.02, y - h * 0.24);
+      ctx.quadraticCurveTo(x + w * 0.38, y - h * 0.72, x + w * 0.5, y - h * 0.72);
+      ctx.quadraticCurveTo(x + w * 0.62, y - h * 0.72, x + w * 0.98, y - h * 0.24);
+      ctx.quadraticCurveTo(x + w * 1.22, y - h * 0.06, x + w * 1.18, y + h * 0.12);
+      ctx.quadraticCurveTo(x + w * 1.0, y + h * 0.19, x + w * 0.88, y + h * 0.08);
+      ctx.lineTo(x + w * 0.5, y - h * 0.42);
+      ctx.lineTo(x + w * 0.12, y + h * 0.08);
+      ctx.quadraticCurveTo(x, y + h * 0.19, x - w * 0.18, y + h * 0.12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp warm moonlit highlight crest along top of the snow roof
+      ctx.strokeStyle = "#fff4eb";
+      ctx.lineWidth = Math.max(2.5, u * 0.01);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.04, y - h * 0.24);
+      ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.84, x + w * 0.98, y - h * 0.22);
+      ctx.stroke();
+
+      // Warm glowing gable attic window
+      drawGlowingWindow(ctx, x + w * 0.36, y - h * 0.26, w * 0.28, h * 0.26, true, u);
+
+      // Middle cozy glowing parlor windows
+      drawGlowingWindow(ctx, x + w * 0.14, y + h * 0.14, w * 0.28, h * 0.24, false, u);
+      drawGlowingWindow(ctx, x + w * 0.58, y + h * 0.14, w * 0.28, h * 0.24, false, u);
+
+      // Cute festive green pine garland & tiny wreath under the eaves
+      ctx.strokeStyle = "#3f7962";
+      ctx.lineWidth = Math.max(4, u * 0.018);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.04, y + h * 0.08);
+      ctx.quadraticCurveTo(x + w * 0.28, y + h * 0.17, x + w * 0.5, y + h * 0.1);
+      ctx.quadraticCurveTo(x + w * 0.72, y + h * 0.17, x + w * 0.96, y + h * 0.08);
+      ctx.stroke();
+
+      // Mini festive glowing bulbs nestled inside the garland
+      const eaveCols = ["#ffe280", "#ff9cb4", "#ffd28a", "#9ceee5"];
+      for (let i = 0; i <= 6; i++) {
+        const t = i / 6;
+        const bx = x + w * (0.08 + t * 0.84);
+        const by = y + h * (0.09 + Math.sin(t * Math.PI * 2) * 0.015 + Math.sin(t * Math.PI) * 0.045);
+        finaleLightBulbs.push({ x: bx, y: by, r: u * 0.011, col: eaveCols[i % eaveCols.length], ph: rand() * 6.28, sp: 1.5 + rand() * 2 });
+      }
+
+      // Optional adorable snow-covered wooden awning & arched cozy doorway
+      if (hasBalcony) {
+        const awY = y + h * 0.45;
+        ctx.fillStyle = "#f4effd";
+        ctx.beginPath();
+        ctx.roundRect(x - w * 0.08, awY - h * 0.05, w * 1.16, h * 0.14, h * 0.07);
+        ctx.fill();
+        ctx.fillStyle = "rgba(148, 152, 206, 0.45)";
+        ctx.beginPath();
+        ctx.roundRect(x - w * 0.06, awY + h * 0.04, w * 1.12, h * 0.05, h * 0.03);
+        ctx.fill();
+        // Warm glowing front door + window
+        drawGlowingWindow(ctx, x + w * 0.34, y + h * 0.62, w * 0.28, h * 0.38, true, u);
+        drawGlowingWindow(ctx, x + w * 0.12, y + h * 0.63, w * 0.16, h * 0.22, false, u * 0.8);
+      } else {
+        drawGlowingWindow(ctx, x + w * 0.24, y + h * 0.6, w * 0.52, h * 0.26, false, u);
+      }
+
+      // Cute decorated doorstep mini pine
+      if (hasPine) {
+        drawMiniFestivePine(ctx, side === "right" ? x + w * 0.84 : x + w * 0.14, y + h + u * 0.01, h * 0.42, u, rand);
+      }
+      ctx.restore();
+    }
+
+    function addFairySwag(ctx, x0, y0, cx, cy, x1, y1, count, u, rand, isUpper) {
+      // Soft dark warm cord
+      ctx.save();
+      ctx.strokeStyle = isUpper ? "rgba(88, 72, 110, 0.62)" : "rgba(92, 62, 52, 0.72)";
+      ctx.lineWidth = Math.max(1.2, u * 0.0042);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(cx, cy, x1, y1);
+      ctx.stroke();
+      ctx.restore();
+
+      const cols = ["#ffe482", "#ffb4c6", "#ffcf94", "#a8e8f2", "#fff5c8"];
+      for (let i = 1; i < count; i++) {
+        const t = i / count;
+        const bx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        const by = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+        finaleLightBulbs.push({
+          x: bx, y: by + u * 0.006,
+          r: u * (isUpper ? 0.014 : 0.012) * (0.85 + rand() * 0.35),
+          col: cols[i % cols.length],
+          ph: rand() * 6.28,
+          sp: 1.4 + rand() * 2.2
+        });
+      }
+    }
+
+    function buildFinaleBgCache() {
+      if (fW <= 0 || fH <= 0) return;
+      finaleBgCanvas.width = fW;
+      finaleBgCanvas.height = fH;
+      const ctx = finaleBgCtx;
+      const W = fW, H = fH;
+      const u = Math.min(W, H * 0.62);
+      const rand = makeFinaleRand(20270101);
+
+      finaleLightBulbs = [];
+      finaleChimneys = [];
+      finaleWindowGlows = [];
+      finaleSmokePuffs = [];
+
+      // 1. DEEP DREAMY WATERCOLOR GALAXY NIGHT SKY (high contrast for cursive "2027" sparkler!)
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      sky.addColorStop(0.0, "#050b24");
+      sky.addColorStop(0.28, "#0e1d4a");
+      sky.addColorStop(0.55, "#1f3775");
+      sky.addColorStop(0.80, "#4c5a9c");
+      sky.addColorStop(1.0, "#8f7db8");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Painterly watercolor nebula washes (lavender, dusty rose, moonlit cerulean)
+      paintRadialGlow(ctx, W * 0.16, H * 0.22, u * 0.52, "rgba(116, 108, 206, 0.22)", "rgba(80, 96, 178, 0.09)");
+      paintRadialGlow(ctx, W * 0.74, H * 0.14, u * 0.62, "rgba(255, 198, 180, 0.28)", "rgba(176, 128, 208, 0.12)");
+      paintRadialGlow(ctx, W * 0.45, H * 0.46, u * 0.64, "rgba(148, 182, 232, 0.24)", "rgba(186, 146, 206, 0.10)");
+      paintRadialGlow(ctx, W * 0.85, H * 0.42, u * 0.45, "rgba(232, 166, 202, 0.16)", "rgba(128, 118, 196, 0.06)");
+
+      // Dreamy soft watercolor bokeh puffs scattered in the indigo night sky
+      for (let i = 0; i < 16; i++) {
+        const bx = rand() * W, by = rand() * H * 0.52;
+        const br = u * (0.04 + rand() * 0.08);
+        paintRadialGlow(
+          ctx, bx, by, br,
+          i % 3 === 0 ? "rgba(255, 224, 240, 0.11)" : (i % 3 === 1 ? "rgba(188, 214, 255, 0.10)" : "rgba(255, 236, 178, 0.09)"),
+          "rgba(200, 190, 255, 0.02)"
+        );
+      }
+
+      // Rich fine watercolor stardust specks
+      for (let i = 0; i < 240; i++) {
+        const sx = rand() * W, sy = rand() * H * 0.58;
+        const sr = u * (0.0018 + rand() * 0.0038);
+        ctx.fillStyle = i % 5 === 0 ? "rgba(255, 224, 166, 0.72)" : (i % 4 === 0 ? "rgba(244, 204, 242, 0.62)" : "rgba(255, 252, 244, 0.68)");
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 2. LUMINOUS FULL WATERCOLOR PEACH-GOLD MOON (upper right, clear of "2027")
+      const mx = W * 0.80, my = H * 0.125, mr = u * 0.122;
+      finaleMoonPos = { x: mx, y: my, r: mr };
+      paintRadialGlow(ctx, mx, my, mr * 2.9, "rgba(255, 222, 190, 0.34)", "rgba(218, 160, 204, 0.14)");
+      ctx.save();
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.clip();
+      const mg = ctx.createRadialGradient(mx - mr * 0.25, my - mr * 0.28, mr * 0.08, mx, my, mr * 1.1);
+      mg.addColorStop(0, "#fffce6");
+      mg.addColorStop(0.55, "#ffe4ba");
+      mg.addColorStop(0.88, "#f7b5be");
+      mg.addColorStop(1, "#e79fb6");
+      ctx.fillStyle = mg; ctx.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
+      // Soft watercolor moon-surface mottling
+      for (let c = 0; c < 18; c++) {
+        const cx = mx + (rand() - 0.5) * mr * 1.7;
+        const cy = my + (rand() - 0.5) * mr * 1.7;
+        const cr = mr * (0.14 + rand() * 0.26);
+        paintRadialGlow(ctx, cx, cy, cr, c % 2 === 0 ? "rgba(244, 174, 162, 0.22)" : "rgba(255, 250, 224, 0.28)", "rgba(255,214,204,0)");
+      }
+      ctx.restore();
+
+      // 3. DISTANT SNOW-CAPPED ALPINE MOUNTAINS (soft lavender-periwinkle twilight)
+      const backMtn = ctx.createLinearGradient(0, H * 0.42, 0, H * 0.62);
+      backMtn.addColorStop(0, "#b8c7ed");
+      backMtn.addColorStop(0.38, "#6f7eb8");
+      backMtn.addColorStop(1, "#454f8c");
+      ctx.fillStyle = backMtn;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.64);
+      ctx.lineTo(0, H * 0.48);
+      ctx.quadraticCurveTo(W * 0.14, H * 0.42, W * 0.28, H * 0.50);
+      ctx.quadraticCurveTo(W * 0.44, H * 0.44, W * 0.58, H * 0.52);
+      ctx.quadraticCurveTo(W * 0.78, H * 0.41, W, H * 0.49);
+      ctx.lineTo(W, H * 0.66);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft snowy moonlit highlight on alpine ridges
+      ctx.fillStyle = "rgba(255, 240, 248, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.13, H * 0.44);
+      ctx.quadraticCurveTo(W * 0.2, H * 0.46, W * 0.28, H * 0.50);
+      ctx.quadraticCurveTo(W * 0.19, H * 0.49, W * 0.10, H * 0.48);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(W * 0.78, H * 0.43);
+      ctx.quadraticCurveTo(W * 0.88, H * 0.45, W, H * 0.49);
+      ctx.lineTo(W, H * 0.52);
+      ctx.quadraticCurveTo(W * 0.85, H * 0.49, W * 0.72, H * 0.47);
+      ctx.closePath(); ctx.fill();
+
+      // Distant charming storybook clocktower/spire perched on the left ridge
+      const spX = W * 0.18, spY = H * 0.525, spW = u * 0.088;
+      ctx.fillStyle = "#5b6294";
+      ctx.fillRect(spX - spW * 0.5, spY - u * 0.12, spW, u * 0.18);
+      ctx.fillStyle = "#dfe6fc";
+      ctx.beginPath();
+      ctx.moveTo(spX - spW * 0.62, spY - u * 0.12);
+      ctx.lineTo(spX, spY - u * 0.27);
+      ctx.lineTo(spX + spW * 0.62, spY - u * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      drawGlowingWindow(ctx, spX - spW * 0.18, spY - u * 0.085, spW * 0.36, u * 0.055, true, u * 0.6);
+
+      // Soft valley mist separating mountains from pastel hills
+      paintRadialGlow(ctx, W * 0.48, H * 0.56, u * 0.56, "rgba(255, 224, 240, 0.24)", "rgba(182, 178, 232, 0.12)");
+
+      // 4. PASTEL WATERCOLOR ROLLING HILLS (blush-pink, soft lilac & lavender!)
+      // Far pink-lavender hill on right
+      const h1 = ctx.createLinearGradient(0, H * 0.48, 0, H * 0.72);
+      h1.addColorStop(0, "#f5d0de");
+      h1.addColorStop(0.45, "#c99ecc");
+      h1.addColorStop(1, "#7b72ad");
+      ctx.fillStyle = h1;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.25, H * 0.72);
+      ctx.quadraticCurveTo(W * 0.62, H * 0.49, W * 1.05, H * 0.58);
+      ctx.lineTo(W * 1.05, H * 0.85);
+      ctx.lineTo(W * 0.25, H * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fluffy pastel watercolor trees nestled behind the right hill
+      const PAL_PINK = { hi: "#ffe6f0", layers: ["#f7a8c8", "#e88cb2", "#f5c2d8"], edge: "#c774a0", trunk: "#6b4b63" };
+      const PAL_PEACH = { hi: "#fff1d6", layers: ["#ffbe84", "#f59d7a", "#ffd4a8"], edge: "#d47c6e", trunk: "#6f4c4c" };
+      const PAL_LILAC = { hi: "#f3e8ff", layers: ["#c6a8ea", "#a284ce", "#dcc8f5"], edge: "#7d64ad", trunk: "#5b486e" };
+      const PAL_BLUE = { hi: "#eef6ff", layers: ["#a7cef2", "#7ca4d8", "#cce4fb"], edge: "#6282b8", trunk: "#4c5678" };
+
+      drawWatercolorTree(ctx, W * 0.63, H * 0.56, u * 0.20, PAL_PEACH, rand);
+      drawWatercolorTree(ctx, W * 0.74, H * 0.55, u * 0.22, PAL_PINK, rand);
+      drawWatercolorTree(ctx, W * 0.90, H * 0.56, u * 0.25, PAL_LILAC, rand);
+      drawWatercolorTree(ctx, W * 0.52, H * 0.58, u * 0.16, PAL_BLUE, rand);
+
+      // Far periwinkle-lilac hill on left
+      const h2 = ctx.createLinearGradient(0, H * 0.51, 0, H * 0.76);
+      h2.addColorStop(0, "#e6dcfa");
+      h2.addColorStop(0.5, "#ad9cd6");
+      h2.addColorStop(1, "#666aa6");
+      ctx.fillStyle = h2;
+      ctx.beginPath();
+      ctx.moveTo(-W * 0.05, H * 0.57);
+      ctx.quadraticCurveTo(W * 0.30, H * 0.49, W * 0.62, H * 0.65);
+      ctx.lineTo(W * 0.62, H * 0.90);
+      ctx.lineTo(-W * 0.05, H * 0.90);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fluffy pastel watercolor trees along left rolling slope
+      drawWatercolorTree(ctx, W * 0.07, H * 0.57, u * 0.24, PAL_BLUE, rand);
+      drawWatercolorTree(ctx, W * 0.27, H * 0.56, u * 0.19, PAL_PINK, rand);
+      drawWatercolorTree(ctx, W * 0.38, H * 0.59, u * 0.17, PAL_PEACH, rand);
+
+      // Distant cute pink-roofed pastel hill cottages tucked into the hills
+      drawPastelHillCottage(ctx, W * 0.29, H * 0.57, u * 0.13, u * 0.09, "#dfe8fc", u);
+      drawPastelHillCottage(ctx, W * 0.55, H * 0.58, u * 0.11, u * 0.08, "#f5d8ec", u);
+      drawPastelHillCottage(ctx, W * 0.43, H * 0.61, u * 0.095, u * 0.07, "#e6e0fb", u);
+
+      // Soft snow blanket foreground basin
+      const snowBase = ctx.createLinearGradient(0, H * 0.63, 0, H);
+      snowBase.addColorStop(0, "#f8ebf5");
+      snowBase.addColorStop(0.28, "#d8d6f0");
+      snowBase.addColorStop(0.65, "#9ea4cf");
+      snowBase.addColorStop(1, "#6670a6");
+      ctx.fillStyle = snowBase;
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.66);
+      ctx.quadraticCurveTo(W * 0.28, H * 0.62, W * 0.50, H * 0.66);
+      ctx.quadraticCurveTo(W * 0.78, H * 0.70, W, H * 0.63);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. WINDING COBBLESTONE VILLAGE LANE (from alpine street center toward foreground)
+      const laneCenter = (t) => W * (0.42 - Math.sin(t * Math.PI * 1.1) * 0.09 + t * 0.08);
+      const laneHalfW = (t) => u * (0.048 + Math.pow(t, 1.5) * 0.44);
+      const laneY = (t) => H * (0.645 + t * 0.365);
+
+      const laneGrad = ctx.createLinearGradient(0, H * 0.64, 0, H);
+      laneGrad.addColorStop(0, "#9d8ab8");
+      laneGrad.addColorStop(0.45, "#74648c");
+      laneGrad.addColorStop(1, "#41375c");
+      ctx.fillStyle = laneGrad;
+      ctx.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const t = i / 28;
+        const px = laneCenter(t) - laneHalfW(t), py = laneY(t);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = 28; i >= 0; i--) {
+        const t = i / 28;
+        ctx.lineTo(laneCenter(t) + laneHalfW(t), laneY(t));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Individual perspective cobblestones tinted soft mauve/lavender/warm amber glow
+      const stoneRows = 16;
+      for (let r = 0; r < stoneRows; r++) {
+        const t0 = r / stoneRows;
+        const t1 = (r + 0.88) / stoneRows;
+        const cy = (laneY(t0) + laneY(t1)) * 0.5;
+        const ry = Math.max(2, (laneY(t1) - laneY(t0)) * 0.42);
+        const hw = laneHalfW((t0 + t1) * 0.5);
+        const cx = laneCenter((t0 + t1) * 0.5);
+        const cols = 4 + Math.floor(t0 * 5);
+        for (let c = 0; c < cols; c++) {
+          const uFrac = (c + 0.5) / cols * 2 - 1;
+          const sx = cx + uFrac * hw * 0.9;
+          const rx = hw * (0.85 / cols);
+          const nearEdge = Math.abs(uFrac) > 0.52;
+          ctx.fillStyle = nearEdge
+            ? `rgba(255, ${198 + Math.floor(rand() * 34)}, ${150 + Math.floor(rand() * 30)}, ${0.18 + t0 * 0.14})`
+            : `rgba(${132 + Math.floor(rand() * 44)}, ${118 + Math.floor(rand() * 36)}, ${166 + Math.floor(rand() * 38)}, ${0.38 + t0 * 0.18})`;
+          ctx.beginPath();
+          ctx.ellipse(sx, cy, Math.max(2, rx * 0.88), ry, (rand() - 0.5) * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Soft golden lantern bounce along both snowy curbs
+      for (let i = 0; i <= 7; i++) {
+        const t = i / 7;
+        const py = laneY(t);
+        paintRadialGlow(ctx, laneCenter(t) - laneHalfW(t) * 0.92, py, u * (0.06 + t * 0.09), "rgba(255, 224, 134, 0.34)", "rgba(255, 178, 108, 0.1)");
+        paintRadialGlow(ctx, laneCenter(t) + laneHalfW(t) * 0.92, py, u * (0.06 + t * 0.09), "rgba(255, 224, 134, 0.34)", "rgba(255, 178, 108, 0.1)");
+      }
+
+      // Thick marshmallow snowdrifts curving along the sides of the street
+      ctx.strokeStyle = "#fff5fa";
+      ctx.lineWidth = Math.max(3.5, u * 0.02);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const px = laneCenter(t) - laneHalfW(t), py = laneY(t);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const px = laneCenter(t) + laneHalfW(t), py = laneY(t);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 6. MAIN COZY HALF-TIMBERED ALPINE COTTAGES FRAMING LEFT & RIGHT!
+      // Foreground-left cozy cottage
+      drawStorybookTimberCottage(ctx, {
+        x: -W * 0.06, y: H * 0.59, w: u * 0.37, h: u * 0.35,
+        side: "left", hasChimney: true, hasBalcony: false, hasPine: true
+      }, u, rand);
+
+      // Foreground-right grand cozy storybook cottage (inspired directly by reference 2!)
+      drawStorybookTimberCottage(ctx, {
+        x: W * 0.62, y: H * 0.56, w: u * 0.46, h: u * 0.44,
+        side: "right", hasChimney: true, hasBalcony: true, hasPine: true
+      }, u, rand);
+
+      // Lush framing watercolor trees flanking lower foreground edges
+      drawWatercolorTree(ctx, W * 0.04, H * 0.78, u * 0.25, PAL_PINK, rand);
+      drawWatercolorTree(ctx, W * 0.96, H * 0.78, u * 0.27, PAL_PEACH, rand);
+
+      // 7. WOODEN ROPE FENCE POSTS WITH GLOWING FAIRY LIGHTS along both edges of the lane
+      const fenceCount = 6;
+      [-1, 1].forEach((dir) => {
+        const pts = [];
+        for (let i = 0; i < fenceCount; i++) {
+          const t = 0.14 + (i / (fenceCount - 1)) * 0.78;
+          const fx = laneCenter(t) + dir * (laneHalfW(t) + u * 0.015);
+          const fy = laneY(t);
+          const fh = u * (0.042 + t * 0.055);
+          const fw = u * (0.013 + t * 0.014);
+          // Wooden post
+          ctx.fillStyle = "#6e4b3a";
+          ctx.beginPath(); ctx.roundRect(fx - fw * 0.5, fy - fh, fw, fh, 3); ctx.fill();
+          // Tiny snow cap hat on top of post
+          ctx.fillStyle = "#fff4fa";
+          ctx.beginPath(); ctx.ellipse(fx, fy - fh, fw * 0.75, fw * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+          pts.push({ x: fx, y: fy - fh * 0.68, t });
+        }
+        // Draped rope garland connecting fence posts + glowing fairy bulbs
+        ctx.strokeStyle = "#8a5f46";
+        ctx.lineWidth = Math.max(1.2, u * 0.005);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const midX = (a.x + b.x) * 0.5, midY = (a.y + b.y) * 0.5 + u * (0.012 + a.t * 0.02);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(midX, midY, b.x, b.y); ctx.stroke();
+          finaleLightBulbs.push({
+            x: midX, y: midY,
+            r: u * (0.01 + a.t * 0.012),
+            col: i % 2 === 0 ? "#ffe37f" : "#ffbfd0",
+            ph: rand() * 6.28, sp: 1.6 + rand() * 1.8
+          });
+        }
+      });
+
+      // 8. OVERHEAD CRISS-CROSSING FAIRY STRING LIGHTS (kept clear of "2027" sparkler zone!)
+      // Top edge festive canopy framing the starry sky & peach moon
+      addFairySwag(ctx, -W * 0.02, H * 0.04, W * 0.46, H * 0.145, W * 0.94, H * 0.01, 13, u, rand, true);
+      addFairySwag(ctx, -W * 0.02, H * 0.125, W * 0.34, H * 0.215, W * 0.72, H * 0.015, 11, u, rand, true);
+      // Lower warm village canopy connecting left & right cottage gables below "2027"
+      addFairySwag(ctx, W * 0.06, H * 0.555, W * 0.42, H * 0.615, W * 0.74, H * 0.535, 12, u, rand, false);
+
+      // Gentle twilight atmospheric bloom behind bottom banner ("Happy New Year 2027 Sia") for crisp legibility
+      paintRadialGlow(ctx, W * 0.5, H * 0.80, u * 0.55, "rgba(24, 24, 62, 0.52)", "rgba(38, 34, 82, 0.22)");
+      // Subtle warm glow near bottom button
+      paintRadialGlow(ctx, W * 0.5, H * 0.93, u * 0.45, "rgba(20, 22, 54, 0.34)", "rgba(20, 22, 54, 0.08)");
+    }
+
+    function resizeFinaleCanvas() {
+      const r = document.getElementById("app-stage").getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fW = finaleCanvas.width = Math.max(1, Math.floor(r.width * dpr));
+      fH = finaleCanvas.height = Math.max(1, Math.floor(r.height * dpr));
+      buildFinaleBgCache();
+    }
+
+    function spawnRealisticBurst(nx, ny) {
+      const palettes = [
+        ["#fffef2", "#ffd978", "#ff9e3d"],
+        ["#fffaf0", "#ffe4a8", "#f4a5a5"],
+        ["#f5faff", "#bcd8ff", "#ffd978"]
+      ];
+      const pal = palettes[Math.floor(Math.random() * palettes.length)];
+      for (let i = 0; i < 95; i++) {
+        const a = (Math.PI * 2 * i) / 95 + (Math.random() - 0.5) * 0.08;
+        const spd = (1.4 + Math.random() * 3.8) * (fW / 480);
+        finaleBursts.push({
+          x: nx * fW, y: ny * fH, px: nx * fW, py: ny * fH,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+          life: 1, decay: 0.008 + Math.random() * 0.007,
+          col: pal[i % pal.length]
+        });
+      }
+    }
+
+    function drawCursive2027(ctx, elapsedSec) {
+      const progress = Math.min(1, elapsedSec / 1.45);
+      const cx = fW * 0.5, cy = fH * 0.37;
+      const s = fW * 0.00195;
+      const strokes = [
+        [[-158,-28],[-144,-68],[-84,-70],[-86,-24],[-118,22],[-158,42],[-104,48],[-76,34]],
+        [[-36,-62],[-70,-34],[-66,34],[-26,48],[10,20],[8,-44],[-36,-62]],
+        [[28,-28],[42,-68],[100,-70],[98,-24],[66,22],[28,42],[82,48],[108,34]],
+        [[126,-58],[194,-60],[162,-10],[136,52]]
+      ];
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.globalCompositeOperation = "lighter";
+      strokes.forEach((pts, idx) => {
+        const localP = Math.max(0, Math.min(1, progress * 4 - idx * 0.85));
+        if (localP <= 0) return;
+        const maxI = Math.max(1, Math.floor((pts.length - 1) * localP));
+        const trace = () => {
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i <= maxI; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5);
+          }
+          ctx.lineTo(pts[maxI][0], pts[maxI][1]);
+        };
+        ctx.strokeStyle = "rgba(255, 110, 26, 0.28)"; ctx.lineWidth = 22; trace(); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 170, 59, 0.52)"; ctx.lineWidth = 11; trace(); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 224, 128, 0.9)";  ctx.lineWidth = 4.6; trace(); ctx.stroke();
+        ctx.strokeStyle = "#fffef5"; ctx.lineWidth = 1.9; trace(); ctx.stroke();
+        if (Math.random() < 0.72) {
+          const ep = pts[Math.floor(Math.random() * (maxI + 1))];
+          sparklerEmbers.push({
+            x: cx + ep[0] * s, y: cy + ep[1] * s,
+            vx: (Math.random() - 0.5) * 2.2, vy: (Math.random() - 0.8) * 2.4,
+            life: 1, r: 1.5 + Math.random() * 2.2
+          });
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawFinaleSky(nowMs) {
+      if (!state.finaleActive) return;
+      const elapsedSec = (nowMs - fStartMs) * 0.001;
+      const u = Math.min(fW, fH * 0.62);
+
+      // 1. Draw cached dreamy watercolor-village night sky backdrop
+      if (finaleBgCanvas.width !== fW || finaleBgCanvas.height !== fH) buildFinaleBgCache();
+      finaleCtx.drawImage(finaleBgCanvas, 0, 0);
+
+      // 2. Softly breathing moonlight aura pulse
+      const mPulse = 0.09 + 0.05 * Math.sin(elapsedSec * 1.4);
+      paintRadialGlow(finaleCtx, finaleMoonPos.x, finaleMoonPos.y, finaleMoonPos.r * 2.5, `rgba(255, 226, 198, ${mPulse})`, "rgba(255, 200, 210, 0)");
+
+      // 3. Twinkling watercolor stars (including delicate 4-point sparkles)
+      finaleStars.forEach((st) => {
+        const a = 0.35 + 0.65 * Math.sin(elapsedSec * 2.2 + st.tw);
+        const sx = st.x * fW, sy = st.y * fH, sr = st.r * (fW / 480);
+        finaleCtx.fillStyle = `${st.tint}${a.toFixed(2)})`;
+        finaleCtx.beginPath(); finaleCtx.arc(sx, sy, sr, 0, Math.PI * 2); finaleCtx.fill();
+        if (st.sparkle && a > 0.72) {
+          finaleCtx.strokeStyle = `rgba(255, 246, 216, ${(a * 0.7).toFixed(2)})`;
+          finaleCtx.lineWidth = Math.max(0.8, sr * 0.48);
+          finaleCtx.beginPath();
+          finaleCtx.moveTo(sx - sr * 3.1, sy); finaleCtx.lineTo(sx + sr * 3.1, sy);
+          finaleCtx.moveTo(sx, sy - sr * 3.1); finaleCtx.lineTo(sx, sy + sr * 3.1);
+          finaleCtx.stroke();
+        }
+      });
+
+      // 4. Gently curling cozy chimney smoke puffs
+      finaleChimneys.forEach((ch, idx) => {
+        if (Math.random() < 0.045 && finaleSmokePuffs.length < 28) {
+          finaleSmokePuffs.push({
+            x: ch.x + (Math.random() - 0.5) * ch.size * 0.4,
+            y: ch.y,
+            r: ch.size * (0.45 + Math.random() * 0.25),
+            vx: (idx === 0 ? 0.12 : -0.08) + (Math.random() - 0.5) * 0.12,
+            vy: -0.36 - Math.random() * 0.22,
+            life: 1
+          });
+        }
+      });
+      for (let i = finaleSmokePuffs.length - 1; i >= 0; i--) {
+        const p = finaleSmokePuffs[i];
+        p.x += p.vx * (fW / 480) + Math.sin(elapsedSec * 2 + i) * 0.15;
+        p.y += p.vy * (fW / 480);
+        p.r *= 1.008;
+        p.life -= 0.0055;
+        if (p.life <= 0) { finaleSmokePuffs.splice(i, 1); continue; }
+        paintRadialGlow(finaleCtx, p.x, p.y, p.r, `rgba(232, 224, 250, ${(p.life * 0.26).toFixed(3)})`, "rgba(210, 200, 240, 0)");
+      }
+
+      // 5. Gently breathing cozy cottage window radiance
+      finaleCtx.save();
+      finaleCtx.globalCompositeOperation = "lighter";
+      finaleWindowGlows.forEach((wg) => {
+        const glowA = 0.04 + 0.03 * Math.sin(elapsedSec * 2.1 + wg.ph);
+        paintRadialGlow(finaleCtx, wg.x, wg.y, wg.r, `rgba(255, 220, 128, ${glowA.toFixed(3)})`, "rgba(255, 168, 80, 0)");
+      });
+
+      // 6. Twinkling overhead & street fence fairy lights
+      finaleLightBulbs.forEach((b) => {
+        const tw = 0.68 + 0.32 * Math.sin(elapsedSec * b.sp + b.ph);
+        paintRadialGlow(finaleCtx, b.x, b.y, b.r * (2.6 + tw * 1.4), "rgba(255, 232, 166, 0.52)", "rgba(255, 178, 120, 0.12)");
+        finaleCtx.globalAlpha = Math.min(1, tw + 0.15);
+        finaleCtx.fillStyle = b.col;
+        finaleCtx.beginPath(); finaleCtx.arc(b.x, b.y, b.r * (0.72 + tw * 0.22), 0, Math.PI * 2); finaleCtx.fill();
+        finaleCtx.fillStyle = "#fffef2";
+        finaleCtx.beginPath(); finaleCtx.arc(b.x, b.y, b.r * 0.42, 0, Math.PI * 2); finaleCtx.fill();
+      });
+      finaleCtx.globalAlpha = 1;
+      finaleCtx.restore();
+
+      // 7. Gentle dreamy falling watercolor snowflakes drifting over the village
+      finaleSnow.forEach((sf) => {
+        sf.y += sf.vy;
+        sf.x += sf.vx + Math.sin(elapsedSec * 1.2 + sf.sway) * 0.00022;
+        if (sf.y > 1.02) { sf.y = -0.02; sf.x = Math.random(); }
+        if (sf.x < -0.02) sf.x = 1.02;
+        if (sf.x > 1.02) sf.x = -0.02;
+        const fx = sf.x * fW, fy = sf.y * fH, fr = sf.r * (u / 480);
+        finaleCtx.fillStyle = sf.warm ? "rgba(255, 234, 188, 0.72)" : "rgba(255, 248, 255, 0.76)";
+        finaleCtx.beginPath(); finaleCtx.arc(fx, fy, Math.max(0.8, fr), 0, Math.PI * 2); finaleCtx.fill();
+      });
+
+      // 8. Unchanged realistic golden sparkler fireworks & cursive "2027" wishing effect!
+      if (nowMs >= nextAutoBurst) {
+        nextAutoBurst = nowMs + 900 + Math.random() * 900;
+        const bx = 0.16 + Math.random() * 0.68, by = 0.18 + Math.random() * 0.28;
+        launchStreaks.push({ x: fW * 0.5, y: fH * 0.72, tx: bx * fW, ty: by * fH, life: 1 });
+        spawnRealisticBurst(bx, by);
+      }
+
+      finaleCtx.save(); finaleCtx.globalCompositeOperation = "lighter";
+      for (let i = launchStreaks.length - 1; i >= 0; i--) {
+        const ls = launchStreaks[i]; ls.life -= 0.025;
+        if (ls.life <= 0) { launchStreaks.splice(i, 1); continue; }
+        finaleCtx.strokeStyle = `rgba(255, 212, 132, ${ls.life * 0.5})`; finaleCtx.lineWidth = 2;
+        finaleCtx.beginPath(); finaleCtx.moveTo(ls.x, ls.y); finaleCtx.lineTo(ls.tx, ls.ty); finaleCtx.stroke();
+      }
+      for (let i = finaleBursts.length - 1; i >= 0; i--) {
+        const b = finaleBursts[i]; b.px = b.x; b.py = b.y;
+        b.x += b.vx; b.y += b.vy; b.vx *= 0.985; b.vy = b.vy * 0.985 + 0.045; b.life -= b.decay;
+        if (b.life <= 0) { finaleBursts.splice(i, 1); continue; }
+        finaleCtx.strokeStyle = b.col; finaleCtx.globalAlpha = b.life; finaleCtx.lineWidth = 1.6 * (fW / 480);
+        finaleCtx.beginPath(); finaleCtx.moveTo(b.px, b.py); finaleCtx.lineTo(b.x, b.y); finaleCtx.stroke();
+      }
+      for (let i = sparklerEmbers.length - 1; i >= 0; i--) {
+        const em = sparklerEmbers[i]; em.x += em.vx; em.y += em.vy; em.vy += 0.08; em.life -= 0.03;
+        if (em.life <= 0) { sparklerEmbers.splice(i, 1); continue; }
+        finaleCtx.fillStyle = `rgba(255, 232, 160, ${em.life})`;
+        finaleCtx.beginPath(); finaleCtx.arc(em.x, em.y, em.r, 0, Math.PI * 2); finaleCtx.fill();
+      }
+      finaleCtx.globalAlpha = 1; finaleCtx.restore();
+
+      drawCursive2027(finaleCtx, elapsedSec);
+
+      requestAnimationFrame(drawFinaleSky);
+    }
+
+    /* ========================================================================
+       UI HELPERS & 5-ACT FLOW
+       ======================================================================== */
+    const bubbleEl = document.getElementById("dialogue-bubble");
+    const creatureWrap = document.getElementById("creature-wrap");
+    const dockEl = document.getElementById("bottom-dock");
+    const roomWrap = document.getElementById("room-wrap");
+
+    function say(text) { bubbleEl.textContent = text; bubbleEl.classList.add("show"); }
+    function setPose(pose) { state.pose = pose; }
+    function hopCreature(spin = false) {
+      creatureWrap.classList.remove("boop-hop", "spin-joy");
+      void creatureWrap.offsetWidth;
+      creatureWrap.classList.add(spin ? "spin-joy" : "boop-hop");
+    }
+    function setClockHands(mode) {
+      state.clockMode = mode;
+      const h = document.getElementById("clock-hour"), m = document.getElementById("clock-min");
+      if (mode === "1158") { h.setAttribute("x2","-3"); h.setAttribute("y2","-11"); m.setAttribute("x2","-5"); m.setAttribute("y2","-15"); }
+      if (mode === "1159") { h.setAttribute("x2","-1"); h.setAttribute("y2","-11"); m.setAttribute("x2","-1.5"); m.setAttribute("y2","-16"); }
+      if (mode === "1200") { h.setAttribute("x2","0"); h.setAttribute("y2","-11"); m.setAttribute("x2","0"); m.setAttribute("y2","-16"); }
+    }
+
+    let birdTimer = null;
+    function scheduleBirdVisit() {
+      clearTimeout(birdTimer);
+      birdTimer = setTimeout(() => {
+        if (state.act < 2 || state.act > 3) return;
+        const b = document.getElementById("winter-bird");
+        b.classList.add("visit");
+        setTimeout(() => { b.classList.add("chirp"); Sound.bird(); }, 600);
+        setTimeout(() => { b.classList.remove("visit", "chirp"); }, 4600);
+      }, 9500);
+    }
+
+    function renderAct1Dock() {
+      dockEl.innerHTML = `<div style="text-align:center; font-size:0.88rem; color:#8b6447; font-weight:600;">
+        Tap the mysterious package three times to see who's inside.
+      </div>`;
+    }
+
+    function handleBoxTap() {
+      Sound.init();
+      if (state.act !== 1) return;
+      state.boxTaps++;
+      const box = document.getElementById("gift-box-wrap");
+      const pill = document.getElementById("box-tap-pill");
+      if (state.boxTaps === 1) {
+        Sound.clack(340);
+        box.classList.remove("shake-once"); void box.offsetWidth; box.classList.add("shake-once");
+        pill.textContent = "Two more taps!";
+        spawnFxSparkles(0.5, 0.72, 8);
+      } else if (state.boxTaps === 2) {
+        Sound.clack(420);
+        box.classList.remove("shake-once"); void box.offsetWidth; box.classList.add("shake-once");
+        pill.textContent = "One more tap!";
+        spawnFxSparkles(0.5, 0.72, 14);
+      } else {
+        Sound.pop(); Sound.chime([523, 659, 784]);
+        box.classList.add("gone");
+        spawnFxSparkles(0.5, 0.72, 28);
+        document.getElementById("room-dimmer").classList.add("cozy");
+        setPose("pop"); creatureWrap.classList.add("show"); hopCreature();
+        say(`hiiiiii ${CONFIG.name.toLowerCase()}, it's me your pengu.`);
+        dockEl.innerHTML = `<button class="cta-btn" id="start-decorate-btn" type="button">Let's make it cozy!</button>`;
+        const welcomeTid = setTimeout(() => {
+          if (state.act === 1) {
+            say(`A tiny cozy space made just for you, ${CONFIG.name}.... The countdown to ${CONFIG.year} is on, and I saved the best part for you to finish it 🙂. So, please finish the decoration .......`);
+          }
+        }, 2300);
+        state.walkTimers.push(welcomeTid);
+        document.getElementById("start-decorate-btn").addEventListener("click", () => { Sound.init(); Sound.clack(580); enterAct2(); });
+      }
+    }
+
+    function enterAct2() {
+      state.act = 2;
+      document.getElementById("act-pill").textContent = "chalooo decorate karoooo";
+      setPose("idle"); creatureWrap.classList.add("on-rug");
+      say("Pick any lighting, rug, window decor, plant, and cozy item!");
+      renderDecorateDock();
+      scheduleBirdVisit();
+    }
+
+    function renderDecorateDock() {
+      const doneCount = Object.values(state.room).filter(Boolean).length;
+      const items = ITEMS[state.activeCat];
+      const readyName = CONFIG.name === "Sia" ? "sia" : CONFIG.name;
+      dockEl.innerHTML = `
+        <div class="cat-tabs">
+          ${ROOM_CATEGORIES.map((c) => `<button type="button" class="cat-tab ${c.id===state.activeCat?'active':''} ${state.room[c.id]?'done':''}" data-cat="${c.id}">${c.label}</button>`).join("")}
+        </div>
+        <div class="item-grid">
+          ${items.map((it) => `<button type="button" class="item-card ${state.room[state.activeCat]===it.id?'picked':''}" data-item="${it.id}"><div class="item-card-thumb">${it.svg}</div><div class="item-card-name">${it.name}</div></button>`).join("")}
+        </div>
+        ${doneCount === 5 ? `<button class="cta-btn gold" id="finish-room-btn" type="button" style="margin-top:8px; padding:9px;">Cozy room is ready ${readyName}!!</button>` : ``}
+      `;
+      dockEl.querySelectorAll(".cat-tab").forEach((b) => b.addEventListener("click", () => { Sound.init(); Sound.tick(false); state.activeCat = b.dataset.cat; renderDecorateDock(); }));
+      dockEl.querySelectorAll(".item-card").forEach((b) => b.addEventListener("click", () => {
+        Sound.init(); Sound.clack(460 + Math.random() * 140);
+        const item = ITEMS[state.activeCat].find((x) => x.id === b.dataset.item);
+        placeRoomItem(state.activeCat, item); renderDecorateDock();
+      }));
+      const fin = document.getElementById("finish-room-btn");
+      if (fin) fin.addEventListener("click", () => {
+        Sound.init(); Sound.chime([523, 659, 784, 1046]);
+        setPose("happy"); hopCreature(true);
+        say("10/10 decorating 🧿❤️ bheryyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy goodddddddddddddddddddddd");
+        const nextActTid = setTimeout(enterAct3, 2500);
+        state.walkTimers.push(nextActTid);
+      });
+    }
+
+    function placeRoomItem(cat, item) {
+      state.room[cat] = item.id;
+      const slot = document.getElementById(`slot-${cat === "window" ? "window-decor" : cat}`);
+      if (slot) {
+        if (cat === "window") slot.classList.toggle("curtains-fit", item.id === "curtains");
+        slot.innerHTML = item.svg;
+        slot.classList.remove("pop-in"); void slot.offsetWidth; slot.classList.add("pop-in");
+      }
+      if (cat === "lighting") document.getElementById("lamp-glow-pool").classList.add("on");
+      if (cat === "flooring" && !state.foundBiscuit) document.getElementById("secret-biscuit").classList.add("peek");
+      setPose("happy"); hopCreature(); say(item.quote); spawnFxSparkles(0.5, 0.56, 12);
+      setTimeout(() => { if (state.act === 2) setPose("idle"); }, 950);
+    }
+
+    document.getElementById("secret-biscuit").addEventListener("click", () => {
+      Sound.init(); Sound.pop(); Sound.bird();
+      state.foundBiscuit = true;
+      const bis = document.getElementById("secret-biscuit");
+      bis.classList.remove("peek"); bis.classList.add("found");
+      setPose("shock"); hopCreature();
+      say("YOU FOUND MY EMERGENCY SNACK STASH!");
+      spawnFxSparkles(0.75, 0.82, 20, "#f1c77d");
+      setTimeout(() => { if (state.act === 2) setPose("idle"); }, 1800);
+    });
+
+    function enterAct3() {
+      state.act = 3;
+      document.getElementById("act-pill").textContent = "Pack 3 gifts for 2027";
+      creatureWrap.classList.remove("on-rug"); creatureWrap.classList.add("beside-basket");
+      document.getElementById("wish-basket-wrap").classList.add("show");
+      setPose("idle"); say("Pick 3 real gifts or experiences to pack for 2027!");
+      renderWishDock();
+    }
+
+    function renderWishDock() {
+      const n = state.wishes.length;
+      [0,1,2].forEach((i) => {
+        const slot = document.getElementById(`bs${i}`);
+        const w = WISHES.find((x) => x.id === state.wishes[i]);
+        slot.classList.toggle("filled", Boolean(w));
+        slot.innerHTML = w ? w.svg : "";
+      });
+      document.getElementById("basket-gold-bow").style.opacity = n === 3 ? "1" : "0";
+      dockEl.innerHTML = `
+        <div class="wish-header"><span>2027 Gift Basket</span><span>${n} / 3 packed</span></div>
+        <div class="wish-grid">
+          ${WISHES.map((w) => `<button type="button" class="wish-card ${state.wishes.includes(w.id)?'picked':''}" data-wish="${w.id}" aria-label="${w.fullTitle}"><div class="wish-card-thumb">${w.svg}</div><div class="wish-card-label">${w.name}</div></button>`).join("")}
+        </div>
+        ${n === 3 ? `<button class="cta-btn gold" id="check-clock-btn" type="button" style="margin-top:8px; padding:9px;">Check the clock!</button>` : ``}
+      `;
+      dockEl.querySelectorAll(".wish-card").forEach((b) => b.addEventListener("click", () => {
+        Sound.init();
+        const id = b.dataset.wish, wish = WISHES.find((x) => x.id === id);
+        if (state.wishes.includes(id)) { state.wishes = state.wishes.filter((x) => x !== id); Sound.tick(false); }
+        else if (state.wishes.length < 3) {
+          state.wishes.push(id); Sound.chime([659, 880 + state.wishes.length * 80]);
+          setPose("happy"); hopCreature(); spawnFxSparkles(0.78, 0.78, 16);
+          say(state.wishes.length === 3 ? `${CONFIG.name}'s 2027 essentials are ready!` : wish.quote);
+        }
+        renderWishDock();
+      }));
+      const clk = document.getElementById("check-clock-btn");
+      if (clk) clk.addEventListener("click", () => { Sound.init(); enterAct4(); });
+    }
+
+    document.getElementById("window-click-zone").addEventListener("click", (e) => {
+      if (state.act === 4) {
+        Sound.init(); Sound.pop();
+        const r = roomWrap.getBoundingClientRect();
+        spawnSkyBurst((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      }
+    });
+
+    finaleCanvas.addEventListener("click", (e) => {
+      if (!state.finaleActive) return;
+      Sound.init(); Sound.pop();
+      const r = e.currentTarget.getBoundingClientRect();
+      spawnRealisticBurst((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    });
+
+    document.getElementById("take-pic-btn").addEventListener("click", () => { Sound.init(); enterAct5(); });
+
+    async function enterAct5() {
+      state.act = 5;
+      Sound.shutter();
+      const flash = document.getElementById("flash-overlay");
+      flash.classList.add("flash");
+      setTimeout(() => flash.classList.remove("flash"), 180);
+
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+      renderPolaroidCanvas();
+      populateFinaleCard();
+      document.getElementById("finale-screen").classList.add("show");
+    }
+
+    function renderPolaroidCanvas() {
+      const c = document.getElementById("polaroid-canvas");
+      const ctx = c.getContext("2d");
+      const W = 900, H = 1120;
+
+      ctx.fillStyle = "#fffdf8"; ctx.fillRect(0, 0, W, H);
+      const px = 48, py = 48, pw = W - 96, ph = 840;
+      ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+
+      // Ceiling, left wall, right wall & oak floor in corner perspective
+      ctx.fillStyle = "#f4dfc2"; ctx.fillRect(px, py, pw, 160);
+      ctx.fillStyle = "#f7e5cc"; ctx.beginPath(); ctx.moveTo(px, py+80); ctx.lineTo(px+330, py+168); ctx.lineTo(px+330, py+540); ctx.lineTo(px, py+680); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e8c8a2"; ctx.beginPath(); ctx.moveTo(px+330, py+168); ctx.lineTo(px+pw, py+90); ctx.lineTo(px+pw, py+690); ctx.lineTo(px+330, py+540); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#b87a46"; ctx.beginPath(); ctx.moveTo(px, py+680); ctx.lineTo(px+330, py+540); ctx.lineTo(px+pw, py+690); ctx.lineTo(px+pw, py+ph); ctx.lineTo(px, py+ph); ctx.closePath(); ctx.fill();
+
+      // Left-wall arched snowy sparkler window
+      ctx.save();
+      ctx.beginPath(); ctx.arc(px + 170, py + 290, 92, Math.PI, 0); ctx.lineTo(px + 262, py + 410); ctx.lineTo(px + 78, py + 430); ctx.closePath();
+      const sg = ctx.createLinearGradient(0, py+198, 0, py+430);
+      sg.addColorStop(0, "#08122f"); sg.addColorStop(1, "#1d356c");
+      ctx.fillStyle = sg; ctx.fill(); ctx.lineWidth = 14; ctx.strokeStyle = "#c98a55"; ctx.stroke();
+      ctx.font = "700 44px Fraunces, Georgia, serif"; ctx.textAlign = "center"; ctx.fillStyle = "#ffe596";
+      ctx.fillText(String(CONFIG.year), px + 170, py + 335);
+      ctx.restore();
+
+      // Corner mint mini fridge
+      ctx.fillStyle = "#b9d6c6"; ctx.beginPath(); ctx.roundRect(px + 278, py + 320, 108, 224, 18); ctx.fill();
+      // Right-wall cozy bed
+      ctx.fillStyle = "#f5b8a8"; ctx.beginPath(); ctx.moveTo(px + 410, py + 490); ctx.lineTo(px + 740, py + 560); ctx.lineTo(px + 740, py + 640); ctx.lineTo(px + 410, py + 560); ctx.closePath(); ctx.fill();
+      // Chosen Rug
+      const rugCols = {
+        cloud: "#fff9f1",
+        strawberry: "#f7c8d1",
+        gingham: "#c8dcc4",
+        daisy: "#e8f3e2",
+        lavender: "#e4d6f5",
+        patchwork: "#ffe4b5"
+      };
+      ctx.fillStyle = rugCols[state.room.flooring] || "#fff9f1";
+      ctx.beginPath(); ctx.ellipse(W/2, py + ph * 0.85, 220, 52, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Exact same photo-accurate plush Pengu!
+      drawPuffPenguin(ctx, W, H, {
+        cx: W / 2,
+        cy: py + ph * 0.67,
+        scale: 1.54,
+        pose: "happy",
+        time: 0.5,
+        blink: 0
+      });
+
+      ctx.fillStyle = "rgba(255, 218, 138, 0.08)"; ctx.fillRect(px, py, pw, ph);
+      ctx.restore();
+
+      // Polaroid handwritten caption
+      ctx.fillStyle = "#5c3d28"; ctx.textAlign = "center";
+      ctx.font = "700 58px Caveat, cursive";
+      ctx.fillText(`A little place called ${CONFIG.year}`, W / 2, 982);
+      ctx.fillStyle = "#8c6448"; ctx.font = "600 36px Caveat, cursive";
+      ctx.fillText(`For ${CONFIG.name} · ${CONFIG.dateStamp}`, W / 2, 1044);
+
+      if (state.foundBiscuit) {
+        ctx.fillStyle = "#f1c77d"; ctx.beginPath(); ctx.arc(W - 102, 1012, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#5c3d28"; ctx.font = "700 16px Quicksand, sans-serif";
+        ctx.fillText("SNACK", W - 102, 1009); ctx.fillText("FOUND!", W - 102, 1029);
+      }
+    }
+
+    function populateFinaleCard() {
+      const chips = document.getElementById("bp-chips");
+      chips.innerHTML = state.wishes.map((id) => {
+        const w = WISHES.find((x) => x.id === id);
+        return `<span class="bp-chip">${w ? (w.fullTitle || w.name) : id}</span>`;
+      }).join("");
+      if (state.foundBiscuit) chips.innerHTML += `<span class="bp-chip gold">Secret Snack Found!</span>`;
+    }
+
+    document.getElementById("save-polaroid-btn").addEventListener("click", () => {
+      Sound.init(); Sound.chime([659, 880]);
+      const dataUrl = document.getElementById("polaroid-canvas").toDataURL("image/png");
+      const isIOS = /iP(ad|hone|od)/.test(navigator.userAgent);
+      const isInApp = /Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
+      if (isIOS || isInApp) {
+        document.getElementById("save-modal-img").src = dataUrl;
+        document.getElementById("save-modal").classList.add("show");
+        return;
+      }
+      const a = document.createElement("a");
+      a.download = `a-little-place-called-${CONFIG.year}-${CONFIG.name.toLowerCase()}.png`;
+      a.href = dataUrl; a.click();
+    });
+
+    document.getElementById("close-save-modal").addEventListener("click", () => {
+      document.getElementById("save-modal").classList.remove("show");
+    });
+
+    document.getElementById("visit-again-btn").addEventListener("click", () => {
+      Sound.init(); Sound.tick(false);
+      clearWalkTimers();
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+      state.act = 1; state.boxTaps = 0; state.activeCat = "lighting";
+      state.room = { lighting: null, flooring: null, window: null, plant: null, comfort: null };
+      state.wishes = []; state.foundBiscuit = false;
+      state.goldenSnow = false; state.finaleActive = false;
+
+      roomWrap.style.transform = "scale(1)";
+      document.getElementById("window-knock-fx").innerHTML = "";
+      document.getElementById("finale-sky-overlay").classList.remove("show");
+      document.getElementById("ny-banner").classList.remove("show");
+      document.getElementById("finale-pic-cta-wrap").classList.remove("show");
+      document.getElementById("finale-screen").classList.remove("show");
+      dockEl.classList.remove("hidden");
+      document.getElementById("floating-wishes-layer").innerHTML = "";
+      ["lighting","flooring","window-decor","plant","comfort"].forEach((id) => document.getElementById(`slot-${id}`).innerHTML = "");
+      document.getElementById("slot-window-decor").classList.remove("curtains-fit");
+      document.getElementById("lamp-glow-pool").className = "";
+      document.getElementById("secret-biscuit").className = "";
+      document.getElementById("wish-basket-wrap").classList.remove("show");
+      document.getElementById("room-dimmer").className = "";
+      document.getElementById("gift-box-wrap").classList.remove("gone");
+      document.getElementById("box-tap-pill").textContent = "Tap 3 times to open";
+      finaleBursts.length = 0; launchStreaks.length = 0; sparklerEmbers.length = 0;
+      creatureWrap.style.transition = "";
+      creatureWrap.style.left = "";
+      creatureWrap.style.bottom = "";
+      creatureWrap.style.transform = "";
+      creatureWrap.className = ""; bubbleEl.classList.remove("show");
+      setClockHands("1158"); setPose("idle");
+      document.getElementById("act-pill").textContent = `For ${CONFIG.name}`;
+      renderAct1Dock();
+    });
+
+    creatureWrap.addEventListener("click", () => {
+      if ((state.act === 1 && state.boxTaps < 3) || state.finaleActive) return;
+      Sound.init();
+      Sound.saySia();
+      const prevPose = state.pose;
+      setPose("happy");
+      hopCreature();
+      spawnFxSparkles(0.5, 0.72, 10, "#ffadc6");
+      say(`${CONFIG.name}!`);
+      setTimeout(() => {
+        if (!state.finaleActive && state.pose === "happy" && state.act < 4) setPose(prevPose === "happy" ? "idle" : prevPose);
+      }, 750);
+    });
+
+    const BOOP_QUIPS = ["Hehe, tickles!", "I'm supervising!", "10/10 decorating!", "Ready for 2027!"];
+    creatureWrap.addEventListener("click", () => {
+      if (state.act < 2 || state.act >= 4) return;
+      Sound.init(); Sound.clack(620); hopCreature();
+      say(BOOP_QUIPS[state.boopIdx % BOOP_QUIPS.length]); state.boopIdx++;
+    });
+
+    document.getElementById("gift-box-wrap").addEventListener("click", handleBoxTap);
+    document.getElementById("sound-btn").addEventListener("click", () => { Sound.init(); Sound.toggle(); });
+
+    setClockHands("1158");
+    renderAct1Dock();
+    resizeCanvases();
+    window.addEventListener("resize", () => { resizeCanvases(); if (state.finaleActive) resizeFinaleCanvas(); });
+    requestAnimationFrame(drawSkyLoop);
+  </script>
+</body>
+</html>
